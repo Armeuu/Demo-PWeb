@@ -21,7 +21,7 @@ class StoreMediaRequest extends FormRequest
      */
     public function rules(): array
     {
-        $isPatch = $this->isMethod('PATCH');
+        $isPatch = $this->isMethod('PATCH') || $this->isMethod('PUT');
         $mediaId = $this->route('media')?->id ?? $this->route('id');
 
         return [
@@ -43,6 +43,7 @@ class StoreMediaRequest extends FormRequest
             'penulis' => 'nullable|string|max:150',
             'network' => 'nullable|string|max:150',
             'deskripsi' => 'nullable|string',
+            'file_path' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:10240',
         ];
     }
 
@@ -61,6 +62,9 @@ class StoreMediaRequest extends FormRequest
             'rating.numeric' => 'Rating harus berupa angka',
             'rating.min' => 'Rating minimal adalah 0',
             'rating.max' => 'Rating maksimal adalah 10',
+            'file_path.image' => 'File yang diunggah harus berupa gambar',
+            'file_path.mimes' => 'Format gambar harus jpg, jpeg, png, atau webp',
+            'file_path.max' => 'Ukuran gambar maksimal adalah 10 MB',
         ];
     }
 }

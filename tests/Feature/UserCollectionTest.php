@@ -11,25 +11,30 @@ class UserCollectionTest extends TestCase
 {
     use RefreshDatabase;
 
+    private User $user;
+    private string $token;
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed();
+
+        $this->user = User::where('role', 'user')->first();
+        $this->token = auth('api')->login($this->user);
     }
 
     public function test_can_get_user_with_koleksi_media(): void
     {
-        $user = User::first();
-
-        $response = $this->getJson("/api/users/{$user->id}");
+        $response = $this->withToken($this->token)->getJson("/api/users/{$this->user->id}");
 
         $response->assertStatus(200)
-            ->assertJsonPath('data.email', $user->email)
+            ->assertJsonPath('data.email', $this->user->email)
             ->assertJsonStructure([
                 'data' => [
                     'id',
                     'name',
                     'email',
+                    'role',
                     'koleksi_media',
                 ]
             ]);
@@ -37,11 +42,9 @@ class UserCollectionTest extends TestCase
 
     public function test_can_add_media_to_collection_happy_path(): void
     {
-        $user = User::first();
-        // Cari media yang belum ada di koleksi user (Frieren)
         $media = Media::where('judul', "Frieren: Beyond Journey's End")->first();
 
-        $response = $this->postJson("/api/users/{$user->id}/collection", [
+        $response = $this->withToken($this->token)->postJson("/api/users/{$this->user->id}/collection", [
             'media_id' => $media->id,
             'status' => 'Sedang Ditonton',
             'catatan' => 'Episode 10',
@@ -51,7 +54,7 @@ class UserCollectionTest extends TestCase
             ->assertJsonPath('message', 'Media berhasil ditambahkan ke dalam koleksi');
 
         $this->assertDatabaseHas('media_user', [
-            'user_id' => $user->id,
+            'user_id' => $this->user->id,
             'media_id' => $media->id,
             'status' => 'Sedang Ditonton',
         ]);
@@ -59,11 +62,9 @@ class UserCollectionTest extends TestCase
 
     public function test_cannot_add_duplicate_media_to_collection_returns_409(): void
     {
-        $user = User::first();
-        // Attack on Titan sudah ada di koleksi user dari seeder
         $media = Media::where('judul', 'Attack on Titan')->first();
 
-        $response = $this->postJson("/api/users/{$user->id}/collection", [
+        $response = $this->withToken($this->token)->postJson("/api/users/{$this->user->id}/collection", [
             'media_id' => $media->id,
             'status' => 'Sedang Ditonton',
         ]);
@@ -74,10 +75,8 @@ class UserCollectionTest extends TestCase
 
     public function test_cannot_add_nonexistent_media_returns_422(): void
     {
-        $user = User::first();
-
-        $response = $this->postJson("/api/users/{$user->id}/collection", [
-            'media_id' => 9999, // tidak ada di database
+        $response = $this->withToken($this->token)->postJson("/api/users/{$this->user->id}/collection", [
+            'media_id' => 9999,
         ]);
 
         $response->assertStatus(422)
@@ -86,10 +85,9 @@ class UserCollectionTest extends TestCase
 
     public function test_can_update_collection_status(): void
     {
-        $user = User::first();
         $media = Media::where('judul', 'Attack on Titan')->first();
 
-        $response = $this->patchJson("/api/users/{$user->id}/collection/{$media->id}", [
+        $response = $this->withToken($this->token)->patchJson("/api/users/{$this->user->id}/collection/{$media->id}", [
             'status' => 'Selesai Ditonton',
             'catatan' => 'Rating 10/10',
         ]);
@@ -98,7 +96,7 @@ class UserCollectionTest extends TestCase
             ->assertJson(['message' => 'Status koleksi media berhasil diperbarui']);
 
         $this->assertDatabaseHas('media_user', [
-            'user_id' => $user->id,
+            'user_id' => $this->user->id,
             'media_id' => $media->id,
             'status' => 'Selesai Ditonton',
         ]);
@@ -106,26 +104,24 @@ class UserCollectionTest extends TestCase
 
     public function test_can_remove_media_from_collection(): void
     {
-        $user = User::first();
         $media = Media::where('judul', 'Attack on Titan')->first();
 
-        $response = $this->deleteJson("/api/users/{$user->id}/collection/{$media->id}");
+        $response = $this->withToken($this->token)->deleteJson("/api/users/{$this->user->id}/collection/{$media->id}");
 
         $response->assertStatus(200)
             ->assertJson(['message' => 'Media berhasil dihapus dari koleksi pengguna']);
 
         $this->assertDatabaseMissing('media_user', [
-            'user_id' => $user->id,
+            'user_id' => $this->user->id,
             'media_id' => $media->id,
         ]);
     }
 
     public function test_cannot_remove_uncollected_media_returns_404(): void
     {
-        $user = User::first();
         $media = Media::where('judul', "Frieren: Beyond Journey's End")->first();
 
-        $response = $this->deleteJson("/api/users/{$user->id}/collection/{$media->id}");
+        $response = $this->withToken($this->token)->deleteJson("/api/users/{$this->user->id}/collection/{$media->id}");
 
         $response->assertStatus(404)
             ->assertJson(['message' => 'Media tidak ditemukan di dalam koleksi pengguna']);

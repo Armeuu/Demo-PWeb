@@ -8,6 +8,7 @@ use App\Models\Media;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Storage;
 
 class MediaController extends Controller
 {
@@ -32,11 +33,17 @@ class MediaController extends Controller
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Store a newly created resource in storage (beserta file upload thumbnail jika ada).
      */
     public function store(StoreMediaRequest $request): JsonResponse
     {
-        $media = Media::create($request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('file_path')) {
+            $data['file_path'] = $request->file('file_path')->store('media', 'public');
+        }
+
+        $media = Media::create($data);
 
         return (new MediaResource($media))
             ->response()
@@ -56,11 +63,20 @@ class MediaController extends Controller
 
     /**
      * Update the specified resource in storage.
-     * Menggunakan Form Request Validation dengan aturan dinamis PATCH/PUT.
+     * Mendukung penggantian file thumbnail pada disk public.
      */
     public function update(StoreMediaRequest $request, Media $media): MediaResource
     {
-        $media->update($request->validated());
+        $data = $request->validated();
+
+        if ($request->hasFile('file_path')) {
+            if ($media->file_path && Storage::disk('public')->exists($media->file_path)) {
+                Storage::disk('public')->delete($media->file_path);
+            }
+            $data['file_path'] = $request->file('file_path')->store('media', 'public');
+        }
+
+        $media->update($data);
 
         return new MediaResource($media);
     }
@@ -70,6 +86,10 @@ class MediaController extends Controller
      */
     public function destroy(Media $media): JsonResponse
     {
+        if ($media->file_path && Storage::disk('public')->exists($media->file_path)) {
+            Storage::disk('public')->delete($media->file_path);
+        }
+
         $media->delete();
 
         return response()->json([

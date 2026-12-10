@@ -11,13 +11,18 @@ class MediaApiTest extends TestCase
 {
     use RefreshDatabase;
 
+    private string $creatorToken;
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed();
+
+        $creator = User::where('role', 'creator')->first();
+        $this->creatorToken = auth('api')->login($creator);
     }
 
-    public function test_can_list_all_media(): void
+    public function test_can_list_all_media_public(): void
     {
         $response = $this->getJson('/api/media');
 
@@ -31,6 +36,8 @@ class MediaApiTest extends TestCase
                         'rating',
                         'tahun',
                         'status',
+                        'file_path',
+                        'file_url',
                         'info_singkat',
                         'created_at',
                     ]
@@ -61,7 +68,7 @@ class MediaApiTest extends TestCase
         }
     }
 
-    public function test_can_create_media_happy_path(): void
+    public function test_can_create_media_happy_path_as_creator(): void
     {
         $payload = [
             'judul' => 'Steins;Gate',
@@ -75,7 +82,7 @@ class MediaApiTest extends TestCase
             'deskripsi' => 'Rintaro Okabe menemukan cara mengirim pesan ke masa lalu.',
         ];
 
-        $response = $this->postJson('/api/media', $payload);
+        $response = $this->withToken($this->creatorToken)->postJson('/api/media', $payload);
 
         $response->assertStatus(201)
             ->assertJsonPath('data.judul', 'Steins;Gate')
@@ -86,7 +93,7 @@ class MediaApiTest extends TestCase
 
     public function test_cannot_create_media_with_missing_fields_422(): void
     {
-        $response = $this->postJson('/api/media', []);
+        $response = $this->withToken($this->creatorToken)->postJson('/api/media', []);
 
         $response->assertStatus(422)
             ->assertJsonValidationErrors(['judul', 'tipe', 'tahun']);
@@ -95,18 +102,18 @@ class MediaApiTest extends TestCase
     public function test_cannot_create_media_with_duplicate_title_422(): void
     {
         $payload = [
-            'judul' => 'Attack on Titan', // sudah ada di seeder
+            'judul' => 'Attack on Titan',
             'tipe' => 'Anime',
             'tahun' => 2013,
         ];
 
-        $response = $this->postJson('/api/media', $payload);
+        $response = $this->withToken($this->creatorToken)->postJson('/api/media', $payload);
 
         $response->assertStatus(422)
             ->assertJsonValidationErrors(['judul']);
     }
 
-    public function test_can_show_media_by_id(): void
+    public function test_can_show_media_by_id_public(): void
     {
         $media = Media::where('judul', 'Attack on Titan')->first();
 
@@ -130,11 +137,11 @@ class MediaApiTest extends TestCase
         $response->assertStatus(404);
     }
 
-    public function test_can_update_media_via_patch(): void
+    public function test_can_update_media_via_patch_as_creator(): void
     {
         $media = Media::where('judul', 'Attack on Titan')->first();
 
-        $response = $this->patchJson("/api/media/{$media->id}", [
+        $response = $this->withToken($this->creatorToken)->patchJson("/api/media/{$media->id}", [
             'rating' => 9.5,
             'status' => 'Masterpiece',
         ]);
@@ -150,7 +157,7 @@ class MediaApiTest extends TestCase
         ]);
     }
 
-    public function test_can_delete_media(): void
+    public function test_can_delete_media_as_creator(): void
     {
         $media = Media::create([
             'judul' => 'Media Dihapus',
@@ -158,7 +165,7 @@ class MediaApiTest extends TestCase
             'tahun' => 2020,
         ]);
 
-        $response = $this->deleteJson("/api/media/{$media->id}");
+        $response = $this->withToken($this->creatorToken)->deleteJson("/api/media/{$media->id}");
 
         $response->assertStatus(200)
             ->assertJson(['message' => 'Media berhasil dihapus dari sistem']);

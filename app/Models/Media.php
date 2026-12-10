@@ -29,6 +29,7 @@ class Media extends Model
         'penulis',
         'network',
         'deskripsi',
+        'file_path',
     ];
 
     /**

@@ -1,25 +1,62 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| API Routes - FlipPlay REST API (Demo Modul 4)
+| API Routes - FlipPlay REST API (Demo Modul 5)
 |--------------------------------------------------------------------------
 */
 
-// 1. CRUD Media (index, store, show, update, destroy)
-Route::apiResource('media', MediaController::class)->parameters(['media' => 'media']);
+// =========================================================================
+// 1. PUBLIC ROUTES (Dapat diakses tanpa autentikasi JWT)
+// =========================================================================
+Route::prefix('auth')->group(function () {
+    Route::post('register', [AuthController::class, 'register']);
+    Route::post('login', [AuthController::class, 'login']);
+});
 
-// 2. CRUD User / Pengguna
-Route::apiResource('users', UserController::class)->only(['index', 'store', 'show']);
+Route::apiResource('media', MediaController::class)
+    ->only(['index', 'show'])
+    ->parameters(['media' => 'media']);
 
-// 3. Custom Actions: Manajemen Relasi Koleksi / Watchlist Pengguna (belongsToMany)
-Route::prefix('users/{user}')->group(function () {
-    Route::get('collection', [UserController::class, 'getCollection']);
-    Route::post('collection', [UserController::class, 'addToCollection']);
-    Route::patch('collection/{media}', [UserController::class, 'updateCollectionStatus']);
-    Route::delete('collection/{media}', [UserController::class, 'removeFromCollection']);
+// =========================================================================
+// 2. PROTECTED ROUTES (Wajib membawa Bearer Token JWT yang valid: auth:api)
+// =========================================================================
+Route::middleware('auth:api')->group(function () {
+
+    // Auth Profile & Logout (untuk semua role: user & creator)
+    Route::prefix('auth')->group(function () {
+        Route::get('me', [AuthController::class, 'me']);
+        Route::post('logout', [AuthController::class, 'logout']);
+    });
+
+    // Manajemen Watchlist / Koleksi Pengguna (untuk semua role: user & creator)
+    Route::apiResource('users', UserController::class)->only(['index', 'store', 'show']);
+    Route::prefix('users/{user}')->group(function () {
+        Route::get('collection', [UserController::class, 'getCollection']);
+        Route::post('collection', [UserController::class, 'addToCollection']);
+        Route::patch('collection/{media}', [UserController::class, 'updateCollectionStatus']);
+        Route::delete('collection/{media}', [UserController::class, 'removeFromCollection']);
+    });
+
+    // =====================================================================
+    // 3. CREATOR STUDIO (RBAC: Hanya dapat diakses oleh role 'creator')
+    // =====================================================================
+    Route::middleware('role:creator')->group(function () {
+        // Area Creator Studio: CRUD penuh konten media + File Upload
+        Route::prefix('creator')->group(function () {
+            Route::apiResource('media', MediaController::class)
+                ->parameters(['media' => 'media'])
+                ->names('creator.media');
+        });
+
+        // Proteksi endpoint write /api/media agar tetap hanya bisa diakses creator
+        Route::apiResource('media', MediaController::class)
+            ->except(['index', 'show'])
+            ->parameters(['media' => 'media']);
+    });
 });

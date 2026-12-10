@@ -14,18 +14,31 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Data User
+        // 1. Data User (role default: 'user')
         $user1 = User::create([
             'name' => 'Rizqi Maulana',
             'email' => 'rizqi@student.umm.ac.id',
             'password' => Hash::make('password123'),
         ]);
+        $user1->role = 'user';
+        $user1->save();
 
         $user2 = User::create([
             'name' => 'Armeuu',
             'email' => 'ahmadrizqimaulanaa@gmail.com',
             'password' => Hash::make('password123'),
         ]);
+        $user2->role = 'user';
+        $user2->save();
+
+        // Akun Creator dibuat melalui Seeder (bukan dari request register)
+        $creator = User::create([
+            'name' => 'Creator FlipPlay',
+            'email' => 'creator@flipplay.id',
+            'password' => Hash::make('password123'),
+        ]);
+        $creator->role = 'creator';
+        $creator->save();
 
         // 2. Data Media (dari FlipPlay Modul 3)
         $aot = Media::create([

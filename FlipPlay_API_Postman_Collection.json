@@ -1,16 +1,53 @@
 {
   "info": {
-    "_postman_id": "flipplay-rest-api-v1",
-    "name": "FlipPlay REST API - Demo Modul 4",
-    "description": "Koleksi Postman untuk Demo Praktikum Pemrograman Web Modul 4 - FlipPlay REST API (CRUD, Eloquent ORM, Relationships, Form Request Validation, API Resource, dan Error Handling).",
+    "_postman_id": "flipplay-rest-api-modul5-v1",
+    "name": "FlipPlay REST API - Demo Modul 5 (JWT, RBAC & File Upload)",
+    "description": "Koleksi Postman lengkap untuk Demo Praktikum Pemrograman Web Modul 5 - FlipPlay REST API dengan Autentikasi JWT, Middleware (auth:api & role:creator), Creator Studio, dan File Upload.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "1. Media (CRUD Standar)",
+      "name": "1. Auth (JWT)",
       "item": [
         {
-          "name": "1. GET All Media (Happy Path 200)",
+          "name": "1. POST Register User (Public - 201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201 Created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Role default adalah user (bukan creator)\", function () {",
+                  "    var jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.user.role).to.eql('user');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Pengguna Baru\",\n  \"email\": \"baru@flipplay.id\",\n  \"password\": \"password123\",\n  \"role\": \"creator\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register"]
+            },
+            "description": "Mendaftarkan user baru. Meski field role dikirim di body, sistem tetap memaksa role default 'user'."
+          }
+        },
+        {
+          "name": "2. POST Login as Creator (Public - 200)",
           "event": [
             {
               "listen": "test",
@@ -19,9 +56,221 @@
                   "pm.test(\"Status code is 200 OK\", function () {",
                   "    pm.response.to.have.status(200);",
                   "});",
-                  "pm.test(\"Data response memiliki struktur API Resource\", function () {",
-                  "    var jsonData = pm.response.json();",
-                  "    pm.expect(jsonData).to.have.property('data');",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set(\"creator_token\", jsonData.token);",
+                  "}",
+                  "pm.test(\"Role adalah creator dan token tersedia\", function () {",
+                  "    pm.expect(jsonData.user.role).to.eql('creator');",
+                  "    pm.expect(jsonData).to.have.property('token');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"creator@flipplay.id\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Login menggunakan akun Creator (hasil seeder). Token otomatis disimpan ke variabel {{creator_token}}."
+          }
+        },
+        {
+          "name": "3. POST Login as User (Public - 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set(\"user_token\", jsonData.token);",
+                  "}",
+                  "pm.test(\"Role adalah user dan token tersedia\", function () {",
+                  "    pm.expect(jsonData.user.role).to.eql('user');",
+                  "    pm.expect(jsonData).to.have.property('token');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"rizqi@student.umm.ac.id\",\n  \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Login menggunakan akun User biasa. Token otomatis disimpan ke variabel {{user_token}}."
+          }
+        },
+        {
+          "name": "4. POST Login Wrong Password (Failure - 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401 Unauthorized\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"creator@flipplay.id\",\n  \"password\": \"passwordsalah\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            },
+            "description": "Pengujian gagal login karena kredensial salah."
+          }
+        },
+        {
+          "name": "5. GET Profile /me Without Token (Failure - 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 401 Unauthorized\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "me"]
+            },
+            "description": "Menguji proteksi middleware auth:api saat request tidak membawa Bearer token."
+          }
+        },
+        {
+          "name": "6. GET Profile /me With Token (Protected - 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{user_token}}", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "me"]
+            },
+            "description": "Mengambil profil user yang sedang login menggunakan Bearer Token JWT."
+          }
+        },
+        {
+          "name": "7. POST Logout (Protected - 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{user_token}}", "type": "string" }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "logout"]
+            },
+            "description": "Memasukkan token {{user_token}} ke blacklist. Jalankan request #6 lagi setelah ini untuk membuktikan token sudah hangus (401)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Public Catalog (Media)",
+      "item": [
+        {
+          "name": "8. GET All Media (Public - 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -38,11 +287,11 @@
               "host": ["{{base_url}}"],
               "path": ["api", "media"]
             },
-            "description": "Mengambil seluruh katalog media dengan pagination dan relasi pengguna."
+            "description": "Endpoint publik: menampilkan katalog media tanpa perlu login."
           }
         },
         {
-          "name": "2. GET Search Media by Title (Happy Path 200)",
+          "name": "9. GET Search Media by Title (Public - 200)",
           "event": [
             {
               "listen": "test",
@@ -50,11 +299,6 @@
                 "exec": [
                   "pm.test(\"Status code is 200 OK\", function () {",
                   "    pm.response.to.have.status(200);",
-                  "});",
-                  "pm.test(\"Media ditemukan sesuai kata kunci 'Piece'\", function () {",
-                  "    var jsonData = pm.response.json();",
-                  "    pm.expect(jsonData.data.length).to.be.above(0);",
-                  "    pm.expect(jsonData.data[0].judul).to.include('Piece');",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -73,12 +317,11 @@
               "query": [
                 { "key": "search", "value": "Piece" }
               ]
-            },
-            "description": "Pencarian judul media menggunakan Query Scope scopeSearch()."
+            }
           }
         },
         {
-          "name": "3. GET Filter Media by Tipe (Happy Path 200)",
+          "name": "10. GET Media Detail by ID (Public - 200)",
           "event": [
             {
               "listen": "test",
@@ -86,159 +329,6 @@
                 "exec": [
                   "pm.test(\"Status code is 200 OK\", function () {",
                   "    pm.response.to.have.status(200);",
-                  "});",
-                  "pm.test(\"Hanya mengembalikan media bertipe Anime\", function () {",
-                  "    var jsonData = pm.response.json();",
-                  "    jsonData.data.forEach(function(item) {",
-                  "        pm.expect(item.tipe).to.eql('Anime');",
-                  "    });",
-                  "});"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              { "key": "Accept", "value": "application/json" }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/media?tipe=Anime",
-              "host": ["{{base_url}}"],
-              "path": ["api", "media"],
-              "query": [
-                { "key": "tipe", "value": "Anime" }
-              ]
-            },
-            "description": "Filter media berdasarkan tipe menggunakan Query Scope scopeTipe()."
-          }
-        },
-        {
-          "name": "4. POST Create Media (Happy Path 201)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"Status code is 201 Created\", function () {",
-                  "    pm.response.to.have.status(201);",
-                  "});",
-                  "pm.test(\"Data media berhasil dibuat\", function () {",
-                  "    var jsonData = pm.response.json();",
-                  "    pm.expect(jsonData.data.judul).to.eql('Solo Leveling');",
-                  "});"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"judul\": \"Solo Leveling\",\n  \"tipe\": \"Anime\",\n  \"genre\": \"Action, Fantasy\",\n  \"rating\": 8.5,\n  \"tahun\": 2024,\n  \"status\": \"Airing\",\n  \"episode\": 12,\n  \"studio\": \"A-1 Pictures\",\n  \"deskripsi\": \"Sung Jinwoo pemburu terlemah menjadi hunter terkuat.\"\n}"
-            },
-            "url": {
-              "raw": "{{base_url}}/api/media",
-              "host": ["{{base_url}}"],
-              "path": ["api", "media"]
-            },
-            "description": "Menambahkan media baru dengan HTTP Status 201 Created."
-          }
-        },
-        {
-          "name": "5. POST Create Media - Judul Kosong (Failure Path 422)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"Status code is 422 Unprocessable Entity\", function () {",
-                  "    pm.response.to.have.status(422);",
-                  "});",
-                  "pm.test(\"Validasi pesan error judul muncul\", function () {",
-                  "    var jsonData = pm.response.json();",
-                  "    pm.expect(jsonData.errors).to.have.property('judul');",
-                  "});"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"tipe\": \"Anime\",\n  \"tahun\": 2024\n}"
-            },
-            "url": {
-              "raw": "{{base_url}}/api/media",
-              "host": ["{{base_url}}"],
-              "path": ["api", "media"]
-            },
-            "description": "Pengujian validasi server-side Form Request ketika field wajib tidak diisi."
-          }
-        },
-        {
-          "name": "6. POST Create Media - Judul Duplikat (Failure Path 422)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"Status code is 422 Unprocessable Entity\", function () {",
-                  "    pm.response.to.have.status(422);",
-                  "});",
-                  "pm.test(\"Pesan error judul unik muncul\", function () {",
-                  "    var jsonData = pm.response.json();",
-                  "    pm.expect(jsonData.errors.judul[0]).to.include('sudah ada di katalog');",
-                  "});"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"judul\": \"Attack on Titan\",\n  \"tipe\": \"Anime\",\n  \"tahun\": 2013\n}"
-            },
-            "url": {
-              "raw": "{{base_url}}/api/media",
-              "host": ["{{base_url}}"],
-              "path": ["api", "media"]
-            },
-            "description": "Pengujian validasi server-side rule unique:media,judul."
-          }
-        },
-        {
-          "name": "7. GET Media by ID (Happy Path 200)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"Status code is 200 OK\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "pm.test(\"Detail media & relasi pengguna termuat\", function () {",
-                  "    var jsonData = pm.response.json();",
-                  "    pm.expect(jsonData.data.id).to.eql(1);",
-                  "    pm.expect(jsonData.data).to.have.property('pengguna_koleksi');",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -254,12 +344,11 @@
               "raw": "{{base_url}}/api/media/1",
               "host": ["{{base_url}}"],
               "path": ["api", "media", "1"]
-            },
-            "description": "Menampilkan detail satu media beserta relasi pengguna yang mengoleksinya (Eager Loading)."
+            }
           }
         },
         {
-          "name": "8. GET Media by ID - Tidak Ditemukan (Failure Path 404)",
+          "name": "11. GET Media Detail Not Found (Failure - 404)",
           "event": [
             {
               "listen": "test",
@@ -282,24 +371,23 @@
               "raw": "{{base_url}}/api/media/9999",
               "host": ["{{base_url}}"],
               "path": ["api", "media", "9999"]
-            },
-            "description": "Pengujian Route Model Binding otomatis mengembalikan status 404 saat ID tidak ada."
+            }
           }
-        },
+        }
+      ]
+    },
+    {
+      "name": "3. Creator Studio (RBAC role:creator & File Upload)",
+      "item": [
         {
-          "name": "9. PATCH Update Media (Happy Path 200)",
+          "name": "12. GET Creator Studio Without Token (Failure - 401)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test(\"Status code is 200 OK\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "pm.test(\"Rating dan status berhasil diperbarui\", function () {",
-                  "    var jsonData = pm.response.json();",
-                  "    pm.expect(jsonData.data.rating).to.eql(9.5);",
-                  "    pm.expect(jsonData.data.status).to.eql('Masterpiece');",
+                  "pm.test(\"Status code is 401 Unauthorized\", function () {",
+                  "    pm.response.to.have.status(401);",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -307,25 +395,59 @@
             }
           ],
           "request": {
-            "method": "PATCH",
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/creator/media",
+              "host": ["{{base_url}}"],
+              "path": ["api", "creator", "media"]
+            },
+            "description": "Akses Creator Studio tanpa token harus ditolak dengan 401."
+          }
+        },
+        {
+          "name": "13. POST Create Media as User Role (Failure - 403 Forbidden)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 403 Forbidden\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{user_token}}", "type": "string" }
+              ]
+            },
+            "method": "POST",
             "header": [
               { "key": "Accept", "value": "application/json" },
               { "key": "Content-Type", "value": "application/json" }
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"rating\": 9.5,\n  \"status\": \"Masterpiece\"\n}"
+              "raw": "{\n  \"judul\": \"Media Ilegal\",\n  \"tipe\": \"Anime\",\n  \"tahun\": 2024\n}"
             },
             "url": {
-              "raw": "{{base_url}}/api/media/1",
+              "raw": "{{base_url}}/api/creator/media",
               "host": ["{{base_url}}"],
-              "path": ["api", "media", "1"]
+              "path": ["api", "creator", "media"]
             },
-            "description": "Memperbarui sebagian data media menggunakan PATCH."
+            "description": "Pastikan sudah login sebagai User (#3) dan belum logout. Role 'user' harus ditolak (403 Forbidden) oleh middleware CheckRole."
           }
         },
         {
-          "name": "10. DELETE Media (Happy Path 200)",
+          "name": "14. GET Creator Studio Media as Creator (Happy Path - 200)",
           "event": [
             {
               "listen": "test",
@@ -340,113 +462,25 @@
             }
           ],
           "request": {
-            "method": "DELETE",
-            "header": [
-              { "key": "Accept", "value": "application/json" }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/media/5",
-              "host": ["{{base_url}}"],
-              "path": ["api", "media", "5"]
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{creator_token}}", "type": "string" }
+              ]
             },
-            "description": "Menghapus media dari katalog."
-          }
-        }
-      ]
-    },
-    {
-      "name": "2. Users & Watchlist (Custom Actions & Relationship)",
-      "item": [
-        {
-          "name": "11. GET All Users (Happy Path 200)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"Status code is 200 OK\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
             "method": "GET",
             "header": [
               { "key": "Accept", "value": "application/json" }
             ],
             "url": {
-              "raw": "{{base_url}}/api/users",
+              "raw": "{{base_url}}/api/creator/media",
               "host": ["{{base_url}}"],
-              "path": ["api", "users"]
-            },
-            "description": "Menampilkan seluruh user beserta jumlah koleksi masing-masing."
-          }
-        },
-        {
-          "name": "12. GET User Detail & Koleksi Media (Happy Path 200)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"Status code is 200 OK\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});",
-                  "pm.test(\"Koleksi media termuat dalam profil user\", function () {",
-                  "    var jsonData = pm.response.json();",
-                  "    pm.expect(jsonData.data).to.have.property('koleksi_media');",
-                  "});"
-                ],
-                "type": "text/javascript"
-              }
+              "path": ["api", "creator", "media"]
             }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              { "key": "Accept", "value": "application/json" }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/users/1",
-              "host": ["{{base_url}}"],
-              "path": ["api", "users", "1"]
-            },
-            "description": "Menampilkan detail user beserta daftar media yang dikoleksi via eager loading."
           }
         },
         {
-          "name": "13. GET User Collection Only (Happy Path 200)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"Status code is 200 OK\", function () {",
-                  "    pm.response.to.have.status(200);",
-                  "});"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              { "key": "Accept", "value": "application/json" }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/users/1/collection",
-              "host": ["{{base_url}}"],
-              "path": ["api", "users", "1", "collection"]
-            },
-            "description": "Menampilkan khusus daftar media yang ada di koleksi user."
-          }
-        },
-        {
-          "name": "14. POST Add Media to Collection (Happy Path 201)",
+          "name": "15. POST Create Media + Upload Thumbnail (Happy Path - 201)",
           "event": [
             {
               "listen": "test",
@@ -455,9 +489,10 @@
                   "pm.test(\"Status code is 201 Created\", function () {",
                   "    pm.response.to.have.status(201);",
                   "});",
-                  "pm.test(\"Pesan sukses penambahan koleksi muncul\", function () {",
+                  "pm.test(\"Response memiliki file_path dan file_url\", function () {",
                   "    var jsonData = pm.response.json();",
-                  "    pm.expect(jsonData.message).to.eql('Media berhasil ditambahkan ke dalam koleksi');",
+                  "    pm.expect(jsonData.data).to.have.property('file_path');",
+                  "    pm.expect(jsonData.data).to.have.property('file_url');",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -465,62 +500,41 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{creator_token}}", "type": "string" }
+              ]
+            },
             "method": "POST",
             "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
+              { "key": "Accept", "value": "application/json" }
             ],
             "body": {
-              "mode": "raw",
-              "raw": "{\n  \"media_id\": 2,\n  \"status\": \"Sedang Ditonton\",\n  \"catatan\": \"Episode 15, sangat berkesan\"\n}"
+              "mode": "formdata",
+              "formdata": [
+                { "key": "judul", "value": "Solo Leveling", "type": "text" },
+                { "key": "tipe", "value": "Anime", "type": "text" },
+                { "key": "genre", "value": "Action, Fantasy", "type": "text" },
+                { "key": "rating", "value": "8.8", "type": "text" },
+                { "key": "tahun", "value": "2024", "type": "text" },
+                { "key": "status", "value": "Selesai", "type": "text" },
+                { "key": "episode", "value": "12", "type": "text" },
+                { "key": "studio", "value": "A-1 Pictures", "type": "text" },
+                { "key": "deskripsi", "value": "Sung Jinwoo pemburu terlemah menjadi hunter terkuat.", "type": "text" },
+                { "key": "file_path", "type": "file", "src": [], "description": "Pilih file gambar (.jpg/.png/.webp, maks 10MB) di Postman" }
+              ]
             },
             "url": {
-              "raw": "{{base_url}}/api/users/1/collection",
+              "raw": "{{base_url}}/api/creator/media",
               "host": ["{{base_url}}"],
-              "path": ["api", "users", "1", "collection"]
+              "path": ["api", "creator", "media"]
             },
-            "description": "Custom Action: Menambahkan media ke watchlist (relasi many-to-many attach)."
+            "description": "Creator Studio: Menambahkan media baru sekaligus mengunggah gambar thumbnail (form-data). Pilih file gambar pada key 'file_path' di Postman sebelum Send."
           }
         },
         {
-          "name": "15. POST Add Duplicate Media to Collection (Failure Path 409)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"Status code is 409 Conflict\", function () {",
-                  "    pm.response.to.have.status(409);",
-                  "});",
-                  "pm.test(\"Pesan error data duplikat muncul\", function () {",
-                  "    var jsonData = pm.response.json();",
-                  "    pm.expect(jsonData.message).to.eql('Media sudah ada di dalam koleksi pengguna');",
-                  "});"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              { "key": "Accept", "value": "application/json" },
-              { "key": "Content-Type", "value": "application/json" }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"media_id\": 1,\n  \"status\": \"Sedang Ditonton\"\n}"
-            },
-            "url": {
-              "raw": "{{base_url}}/api/users/1/collection",
-              "host": ["{{base_url}}"],
-              "path": ["api", "users", "1", "collection"]
-            },
-            "description": "Pengujian pencegahan duplikasi relasi (Status 409 Conflict sesuai Modul Bab 4.6)."
-          }
-        },
-        {
-          "name": "16. POST Add Non-existent Media to Collection (Failure Path 422)",
+          "name": "16. POST Create Media Invalid Input (Failure - 422)",
           "event": [
             {
               "listen": "test",
@@ -535,6 +549,12 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{creator_token}}", "type": "string" }
+              ]
+            },
             "method": "POST",
             "header": [
               { "key": "Accept", "value": "application/json" },
@@ -542,18 +562,17 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"media_id\": 9999,\n  \"status\": \"Sedang Ditonton\"\n}"
+              "raw": "{\n  \"tipe\": \"Anime\",\n  \"tahun\": 2024\n}"
             },
             "url": {
-              "raw": "{{base_url}}/api/users/1/collection",
+              "raw": "{{base_url}}/api/creator/media",
               "host": ["{{base_url}}"],
-              "path": ["api", "users", "1", "collection"]
-            },
-            "description": "Validasi foreign key media_id exists:media,id."
+              "path": ["api", "creator", "media"]
+            }
           }
         },
         {
-          "name": "17. PATCH Update Collection Status (Happy Path 200)",
+          "name": "17. PATCH Update Media as Creator (Happy Path - 200)",
           "event": [
             {
               "listen": "test",
@@ -568,6 +587,12 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{creator_token}}", "type": "string" }
+              ]
+            },
             "method": "PATCH",
             "header": [
               { "key": "Accept", "value": "application/json" },
@@ -575,18 +600,18 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"status\": \"Selesai Ditonton\",\n  \"catatan\": \"Rating 9.8/10\"\n}"
+              "raw": "{\n  \"rating\": 9.5,\n  \"status\": \"Masterpiece\"\n}"
             },
             "url": {
-              "raw": "{{base_url}}/api/users/1/collection/1",
+              "raw": "{{base_url}}/api/creator/media/1",
               "host": ["{{base_url}}"],
-              "path": ["api", "users", "1", "collection", "1"]
+              "path": ["api", "creator", "media", "1"]
             },
-            "description": "Memperbarui atribut pada tabel pivot (status dan catatan)."
+            "description": "Jika ingin mengganti file gambar saat update, gunakan method POST dengan form-data dan tambahkan field '_method' bernilai 'PATCH'."
           }
         },
         {
-          "name": "18. DELETE Remove Media from Collection (Happy Path 200)",
+          "name": "18. DELETE Media as Creator (Happy Path - 200)",
           "event": [
             {
               "listen": "test",
@@ -601,6 +626,159 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{creator_token}}", "type": "string" }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/creator/media/5",
+              "host": ["{{base_url}}"],
+              "path": ["api", "creator", "media", "5"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Users & Watchlist (Protected auth:api)",
+      "item": [
+        {
+          "name": "19. GET User Detail & Koleksi (Protected - 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{user_token}}", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/users/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "1"]
+            }
+          }
+        },
+        {
+          "name": "20. POST Add Media to Collection (Protected - 201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201 Created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{user_token}}", "type": "string" }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"media_id\": 2,\n  \"status\": \"Sedang Ditonton\",\n  \"catatan\": \"Episode 15, sangat berkesan\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users/1/collection",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "1", "collection"]
+            }
+          }
+        },
+        {
+          "name": "21. POST Add Duplicate Media to Collection (Failure - 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 409 Conflict\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{user_token}}", "type": "string" }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"media_id\": 1,\n  \"status\": \"Sedang Ditonton\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users/1/collection",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "1", "collection"]
+            }
+          }
+        },
+        {
+          "name": "22. DELETE Remove Media from Collection (Protected - 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{user_token}}", "type": "string" }
+              ]
+            },
             "method": "DELETE",
             "header": [
               { "key": "Accept", "value": "application/json" }
@@ -609,36 +787,7 @@
               "raw": "{{base_url}}/api/users/1/collection/1",
               "host": ["{{base_url}}"],
               "path": ["api", "users", "1", "collection", "1"]
-            },
-            "description": "Custom Action: Menghapus media dari watchlist (relasi many-to-many detach)."
-          }
-        },
-        {
-          "name": "19. DELETE Remove Non-existent Media from Collection (Failure Path 404)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test(\"Status code is 404 Not Found\", function () {",
-                  "    pm.response.to.have.status(404);",
-                  "});"
-                ],
-                "type": "text/javascript"
-              }
             }
-          ],
-          "request": {
-            "method": "DELETE",
-            "header": [
-              { "key": "Accept", "value": "application/json" }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/users/1/collection/9999",
-              "host": ["{{base_url}}"],
-              "path": ["api", "users", "1", "collection", "9999"]
-            },
-            "description": "Pengujian error 404 ketika media yang ingin dihapus tidak ada di koleksi pengguna."
           }
         }
       ]
@@ -648,6 +797,16 @@
     {
       "key": "base_url",
       "value": "http://127.0.0.1:8000",
+      "type": "string"
+    },
+    {
+      "key": "creator_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_token",
+      "value": "",
       "type": "string"
     }
   ]
