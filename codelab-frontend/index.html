@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Codelab Modul 6 - Integrasi Frontend REST API</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div>
+                <h1>Katalog FlipPlay (Codelab Modul 6)</h1>
+                <p>Integrasi JavaScript murni (<code>apiFetch</code>) ke REST API Laravel</p>
+            </div>
+            <div class="auth-bar">
+                <span id="auth-status" class="badge badge-muted">Belum Login</span>
+                <button type="button" id="btn-login-creator" class="btn btn-secondary">Login Creator Demo</button>
+                <button type="button" id="btn-logout" class="btn btn-danger hidden">Logout</button>
+            </div>
+        </header>
+
+        <!-- Form Tambah Media (POST) -->
+        <section class="card">
+            <h2>Tambah Media Baru</h2>
+            <form id="media-form" novalidate>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="judul">Judul Media *</label>
+                        <input type="text" id="judul" name="judul" placeholder="Contoh: Jujutsu Kaisen">
+                        <small class="error-text" id="error-judul"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tipe">Tipe *</label>
+                        <select id="tipe" name="tipe">
+                            <option value="">-- Pilih Tipe --</option>
+                            <option value="Anime">Anime</option>
+                            <option value="Manga">Manga</option>
+                            <option value="Drama">Drama</option>
+                        </select>
+                        <small class="error-text" id="error-tipe"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tahun">Tahun Rilis *</label>
+                        <input type="number" id="tahun" name="tahun" placeholder="Contoh: 2020">
+                        <small class="error-text" id="error-tahun"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="genre">Genre</label>
+                        <input type="text" id="genre" name="genre" placeholder="Contoh: Action, Supernatural">
+                        <small class="error-text" id="error-genre"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rating">Rating (0 - 10)</label>
+                        <input type="number" step="0.1" id="rating" name="rating" placeholder="Contoh: 8.7">
+                        <small class="error-text" id="error-rating"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="status">Status</label>
+                        <input type="text" id="status" name="status" value="Selesai" placeholder="Selesai / Publishing">
+                        <small class="error-text" id="error-status"></small>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="submit-btn">Simpan Media</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Daftar Katalog (GET & DELETE) -->
+        <section class="card">
+            <div class="section-header">
+                <h2>Daftar Katalog</h2>
+                <button type="button" id="btn-refresh" class="btn btn-secondary">Muat Ulang</button>
+            </div>
+
+            <div id="status-message" class="status-message"></div>
+            <div id="media-list" class="media-grid"></div>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
