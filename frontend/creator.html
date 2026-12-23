@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creator Studio - FlipPlay</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="index.html" class="brand">Flip<span>Play</span></a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Katalog</a>
+                <a href="creator.html" id="creator-studio-menu" class="nav-link active hidden">Creator Studio</a>
+                <span id="user-info" class="badge badge-role hidden"></span>
+                <a href="login.html" id="login-menu" class="btn btn-secondary btn-sm">Login</a>
+                <a href="register.html" id="register-menu" class="btn btn-primary btn-sm">Register</a>
+                <button type="button" id="logout-btn" class="btn btn-danger btn-sm hidden">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <header class="hero">
+            <div>
+                <h1>Creator Studio</h1>
+                <p>Area khusus role <strong>creator</strong> untuk menambah, mengubah, menghapus konten, dan mengunggah cover.</p>
+            </div>
+            <a href="index.html" class="btn btn-secondary btn-sm">Lihat Halaman Utama</a>
+        </header>
+
+        <div id="alert-box" class="alert hidden"></div>
+
+        <!-- Form Tambah / Edit Media dengan File Upload (FormData) -->
+        <section class="card">
+            <h2 id="form-title">Tambah Konten Media Baru</h2>
+            <form id="creator-form" novalidate>
+                <input type="hidden" id="media-id" value="">
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="judul">Judul Media *</label>
+                        <input type="text" id="judul" name="judul" placeholder="Contoh: Solo Leveling">
+                        <small class="error-text" id="error-judul"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tipe">Tipe *</label>
+                        <select id="tipe" name="tipe">
+                            <option value="">-- Pilih Tipe --</option>
+                            <option value="Anime">Anime</option>
+                            <option value="Manga">Manga</option>
+                            <option value="Drama">Drama</option>
+                        </select>
+                        <small class="error-text" id="error-tipe"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tahun">Tahun Rilis *</label>
+                        <input type="number" id="tahun" name="tahun" placeholder="2024">
+                        <small class="error-text" id="error-tahun"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="genre">Genre</label>
+                        <input type="text" id="genre" name="genre" placeholder="Action, Fantasy">
+                        <small class="error-text" id="error-genre"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rating">Rating (0 - 10)</label>
+                        <input type="number" step="0.1" id="rating" name="rating" placeholder="8.8">
+                        <small class="error-text" id="error-rating"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="status">Status</label>
+                        <input type="text" id="status" name="status" value="Selesai" placeholder="Selesai / Publishing">
+                        <small class="error-text" id="error-status"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="episode">Episode (Anime/Drama)</label>
+                        <input type="number" id="episode" name="episode" placeholder="12">
+                        <small class="error-text" id="error-episode"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="chapter">Chapter (Manga)</label>
+                        <input type="number" id="chapter" name="chapter" placeholder="100">
+                        <small class="error-text" id="error-chapter"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studio">Studio (Anime)</label>
+                        <input type="text" id="studio" name="studio" placeholder="A-1 Pictures">
+                        <small class="error-text" id="error-studio"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="penulis">Penulis (Manga)</label>
+                        <input type="text" id="penulis" name="penulis" placeholder="Eiichiro Oda">
+                        <small class="error-text" id="error-penulis"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="network">Network (Drama)</label>
+                        <input type="text" id="network" name="network" placeholder="tvN">
+                        <small class="error-text" id="error-network"></small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="file_path">Cover / Thumbnail (jpg/png/webp, maks 10MB)</label>
+                        <input type="file" id="file_path" name="file_path" accept="image/jpeg,image/png,image/webp">
+                        <small class="error-text" id="error-file_path"></small>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="deskripsi">Deskripsi</label>
+                    <textarea id="deskripsi" name="deskripsi" placeholder="Sinopsis singkat media..."></textarea>
+                    <small class="error-text" id="error-deskripsi"></small>
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" id="submit-btn" class="btn btn-primary">Simpan Konten</button>
+                    <button type="button" id="cancel-edit-btn" class="btn btn-secondary hidden">Batal Edit</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Tabel Manajemen Konten -->
+        <section class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h2 style="margin-bottom: 0;">Daftar Konten Creator Studio</h2>
+                <button type="button" id="refresh-btn" class="btn btn-secondary btn-sm">Muat Ulang</button>
+            </div>
+            <div id="status-message" class="status-message">Memuat data...</div>
+            <div class="table-wrapper">
+                <table id="media-table" class="hidden">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Cover</th>
+                            <th>Judul</th>
+                            <th>Tipe</th>
+                            <th>Rating</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="media-tbody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="api.js"></script>
+    <script>
+        // Route Guard: pastikan user sudah login dan memiliki role 'creator'
+        (function guardCreatorRoute() {
+            const token = getToken();
+            const role = getUserRole();
+            if (!token || role !== 'creator') {
+                sessionStorage.setItem(
+                    'authFlashError',
+                    'Akses ditolak: halaman Creator Studio hanya untuk pengguna dengan role creator. Silakan login terlebih dahulu.'
+                );
+                window.location.href = 'login.html';
+            }
+        })();
+
+        let loadedItems = [];
+
+        function showAlert(type, message) {
+            const alertBox = document.querySelector('#alert-box');
+            alertBox.className = `alert alert-${type}`;
+            alertBox.textContent = message;
+        }
+
+        function resetFormMode() {
+            const form = document.querySelector('#creator-form');
+            form.reset();
+            clearFieldErrors(form);
+            document.querySelector('#media-id').value = '';
+            document.querySelector('#form-title').textContent = 'Tambah Konten Media Baru';
+            document.querySelector('#submit-btn').textContent = 'Simpan Konten';
+            document.querySelector('#cancel-edit-btn').classList.add('hidden');
+        }
+
+        function startEdit(id) {
+            const item = loadedItems.find((m) => m.id === id);
+            if (!item) return;
+
+            const form = document.querySelector('#creator-form');
+            clearFieldErrors(form);
+
+            document.querySelector('#media-id').value = item.id;
+            form.judul.value = item.judul || '';
+            form.tipe.value = item.tipe || '';
+            form.tahun.value = item.tahun || '';
+            form.genre.value = item.genre || '';
+            form.rating.value = item.rating ?? '';
+            form.status.value = item.status || 'Selesai';
+            form.episode.value = item.episode ?? '';
+            form.chapter.value = item.chapter ?? '';
+            form.studio.value = item.studio || '';
+            form.penulis.value = item.penulis || '';
+            form.network.value = item.network || '';
+            form.deskripsi.value = item.deskripsi || '';
+
+            document.querySelector('#form-title').textContent = `Edit Konten #${item.id}: ${item.judul}`;
+            document.querySelector('#submit-btn').textContent = 'Perbarui Konten';
+            document.querySelector('#cancel-edit-btn').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function loadCreatorMedia() {
+            const statusEl = document.querySelector('#status-message');
+            const tableEl = document.querySelector('#media-table');
+            const tbodyEl = document.querySelector('#media-tbody');
+
+            statusEl.textContent = 'Memuat daftar konten...';
+            tableEl.classList.add('hidden');
+            tbodyEl.innerHTML = '';
+
+            try {
+                const result = await apiFetch('/creator/media?per_page=50');
+                loadedItems = result.data || [];
+
+                if (loadedItems.length === 0) {
+                    statusEl.textContent = 'Belum ada konten media.';
+                    return;
+                }
+
+                statusEl.textContent = '';
+                tableEl.classList.remove('hidden');
+                tbodyEl.innerHTML = loadedItems.map((item) => `
+                    <tr>
+                        <td>${item.id}</td>
+                        <td>
+                            ${item.file_url
+                                ? `<a href="${escapeHtml(item.file_url)}" target="_blank" rel="noopener"><img src="${escapeHtml(item.file_url)}" alt="${escapeHtml(item.judul)}" class="thumb-sm"></a>`
+                                : '<span class="media-meta">-</span>'}
+                        </td>
+                        <td><strong>${escapeHtml(item.judul)}</strong><div class="media-meta">${escapeHtml(item.genre || '-')}</div></td>
+                        <td><span class="badge ${tipeBadgeClass(item.tipe)}">${escapeHtml(item.tipe)}</span></td>
+                        <td>⭐ ${item.rating ?? 0}</td>
+                        <td>${escapeHtml(item.status || '-')}</td>
+                        <td>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="startEdit(${item.id})">Edit</button>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="deleteMedia(${item.id})">Hapus</button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                statusEl.textContent = '';
+                if (error.status === 403) {
+                    showAlert('error', 'Akses ditolak (403 Forbidden): Hanya role creator yang dapat membuka Creator Studio.');
+                } else {
+                    showAlert('error', `Gagal memuat data: ${error.message}`);
+                }
+            }
+        }
+
+        async function handleSubmit(e) {
+            e.preventDefault();
+            const form = e.target;
+            const submitBtn = document.querySelector('#submit-btn');
+            const editId = document.querySelector('#media-id').value;
+
+            clearFieldErrors(form);
+            submitBtn.disabled = true;
+            submitBtn.textContent = editId ? 'Memperbarui...' : 'Menyimpan...';
+
+            const formData = new FormData(form);
+            // Hapus file_path kosong agar tidak gagal validasi image saat edit tanpa ganti cover
+            const fileInput = form.querySelector('#file_path');
+            if (!fileInput.files || fileInput.files.length === 0) {
+                formData.delete('file_path');
+            }
+
+            try {
+                if (editId) {
+                    // Method spoofing untuk upload file saat PATCH (sesuai Modul 6 Bab 3.2)
+                    formData.append('_method', 'PATCH');
+                    await apiFetch(`/creator/media/${editId}`, {
+                        method: 'POST',
+                        body: formData,
+                    });
+                    showAlert('success', 'Konten berhasil diperbarui!');
+                } else {
+                    await apiFetch('/creator/media', {
+                        method: 'POST',
+                        body: formData,
+                    });
+                    showAlert('success', 'Konten baru berhasil ditambahkan!');
+                }
+
+                resetFormMode();
+                await loadCreatorMedia();
+            } catch (error) {
+                if (error.status === 422 && error.body?.errors) {
+                    showFieldErrors(form, error.body.errors);
+                    showAlert('error', 'Validasi gagal. Periksa kembali field yang ditandai merah.');
+                } else if (error.status === 403) {
+                    showAlert('error', 'Akses ditolak (403): Hanya role creator yang dapat melakukan aksi ini.');
+                } else {
+                    showAlert('error', `Gagal menyimpan: ${error.message}`);
+                }
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = document.querySelector('#media-id').value ? 'Perbarui Konten' : 'Simpan Konten';
+            }
+        }
+
+        async function deleteMedia(id) {
+            if (!confirm('Yakin ingin menghapus konten ini? Tindakan ini tidak dapat dibatalkan.')) {
+                return;
+            }
+
+            try {
+                await apiFetch(`/creator/media/${id}`, { method: 'DELETE' });
+                showAlert('success', 'Konten berhasil dihapus.');
+                await loadCreatorMedia();
+            } catch (error) {
+                if (error.status === 403) {
+                    showAlert('error', 'Akses ditolak (403): Hanya role creator yang dapat menghapus konten.');
+                } else if (error.status === 404) {
+                    showAlert('error', 'Konten tidak ditemukan (404).');
+                    await loadCreatorMedia();
+                } else {
+                    showAlert('error', `Gagal menghapus: ${error.message}`);
+                }
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderNavigation();
+            loadCreatorMedia();
+
+            document.querySelector('#creator-form').addEventListener('submit', handleSubmit);
+            document.querySelector('#cancel-edit-btn').addEventListener('click', resetFormMode);
+            document.querySelector('#refresh-btn').addEventListener('click', loadCreatorMedia);
+        });
+    </script>
+</body>
+</html>

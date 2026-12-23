@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlipPlay - Katalog Media</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="index.html" class="brand">Flip<span>Play</span></a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link active">Katalog</a>
+                <a href="creator.html" id="creator-studio-menu" class="nav-link hidden">Creator Studio</a>
+                <span id="user-info" class="badge badge-role hidden"></span>
+                <a href="login.html" id="login-menu" class="btn btn-secondary btn-sm">Login</a>
+                <a href="register.html" id="register-menu" class="btn btn-primary btn-sm">Register</a>
+                <button type="button" id="logout-btn" class="btn btn-danger btn-sm hidden">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <header class="hero">
+            <div>
+                <h1>Katalog FlipPlay</h1>
+                <p>Jelajahi koleksi Anime, Manga, dan Drama langsung dari REST API Laravel.</p>
+            </div>
+            <form id="filter-form" class="filter-bar">
+                <input type="text" id="search-input" placeholder="Cari judul media...">
+                <select id="tipe-select">
+                    <option value="">Semua Tipe</option>
+                    <option value="Anime">Anime</option>
+                    <option value="Manga">Manga</option>
+                    <option value="Drama">Drama</option>
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm">Cari</button>
+                <button type="button" id="reset-btn" class="btn btn-secondary btn-sm">Reset</button>
+            </form>
+        </header>
+
+        <div id="alert-box" class="alert hidden"></div>
+        <div id="status-message" class="status-message">Memuat data katalog...</div>
+        <section id="media-grid" class="media-grid"></section>
+        <div id="pagination" class="pagination"></div>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="api.js"></script>
+    <script>
+        let currentPage = 1;
+
+        async function loadCatalog(page = 1) {
+            currentPage = page;
+            const gridEl = document.querySelector('#media-grid');
+            const statusEl = document.querySelector('#status-message');
+            const paginationEl = document.querySelector('#pagination');
+            const alertBox = document.querySelector('#alert-box');
+
+            const search = document.querySelector('#search-input').value.trim();
+            const tipe = document.querySelector('#tipe-select').value;
+
+            const params = new URLSearchParams({ page });
+            if (search) params.set('search', search);
+            if (tipe) params.set('tipe', tipe);
+
+            alertBox.className = 'alert hidden';
+            statusEl.className = 'status-message';
+            statusEl.textContent = 'Memuat data katalog...';
+            gridEl.innerHTML = '';
+            paginationEl.innerHTML = '';
+
+            try {
+                const result = await apiFetch(`/media?${params.toString()}`, { skipAuthRedirect: true });
+                const items = result.data || [];
+
+                if (items.length === 0) {
+                    statusEl.textContent = 'Belum ada media yang cocok dengan pencarian.';
+                    return;
+                }
+
+                statusEl.textContent = '';
+                gridEl.innerHTML = items.map((item) => {
+                    const coverHtml = item.file_url
+                        ? `<img src="${escapeHtml(item.file_url)}" alt="${escapeHtml(item.judul)}" class="media-cover">`
+                        : `<div class="media-cover">Tidak ada cover</div>`;
+
+                    const detail = item.tipe === 'Manga'
+                        ? `${item.chapter ?? '-'} Chapter`
+                        : `${item.episode ?? '-'} Episode`;
+
+                    return `
+                        <article class="media-card">
+                            ${coverHtml}
+                            <div class="media-body">
+                                <div>
+                                    <span class="badge ${tipeBadgeClass(item.tipe)}">${escapeHtml(item.tipe)}</span>
+                                </div>
+                                <h3 class="media-title">${escapeHtml(item.judul)}</h3>
+                                <p class="media-meta">Tahun ${item.tahun} &middot; ${escapeHtml(detail)} &middot; ⭐ ${item.rating ?? 0}/10</p>
+                                <p class="media-desc">${escapeHtml(item.deskripsi || item.genre || '-')}</p>
+                            </div>
+                            <div class="media-footer">
+                                <span class="media-meta">${escapeHtml(item.status || '-')}</span>
+                                ${item.file_url
+                                    ? `<a href="${escapeHtml(item.file_url)}" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Lihat File</a>`
+                                    : `<span class="media-meta">No file</span>`}
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+
+                renderPagination(result.meta);
+            } catch (error) {
+                statusEl.textContent = '';
+                alertBox.className = 'alert alert-error';
+                alertBox.textContent = `Gagal memuat katalog: ${error.message}`;
+            }
+        }
+
+        function renderPagination(meta) {
+            const paginationEl = document.querySelector('#pagination');
+            paginationEl.innerHTML = '';
+            if (!meta || meta.last_page <= 1) return;
+
+            if (meta.current_page > 1) {
+                const prevBtn = document.createElement('button');
+                prevBtn.className = 'btn btn-secondary btn-sm';
+                prevBtn.textContent = 'Sebelumnya';
+                prevBtn.onclick = () => loadCatalog(meta.current_page - 1);
+                paginationEl.appendChild(prevBtn);
+            }
+
+            const info = document.createElement('span');
+            info.className = 'media-meta';
+            info.textContent = `Halaman ${meta.current_page} dari ${meta.last_page}`;
+            paginationEl.appendChild(info);
+
+            if (meta.current_page < meta.last_page) {
+                const nextBtn = document.createElement('button');
+                nextBtn.className = 'btn btn-secondary btn-sm';
+                nextBtn.textContent = 'Berikutnya';
+                nextBtn.onclick = () => loadCatalog(meta.current_page + 1);
+                paginationEl.appendChild(nextBtn);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderNavigation();
+            loadCatalog(1);
+
+            document.querySelector('#filter-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                loadCatalog(1);
+            });
+
+            document.querySelector('#reset-btn').addEventListener('click', () => {
+                document.querySelector('#search-input').value = '';
+                document.querySelector('#tipe-select').value = '';
+                loadCatalog(1);
+            });
+        });
+    </script>
+</body>
+</html>

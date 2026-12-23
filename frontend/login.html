@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - FlipPlay</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="index.html" class="brand">Flip<span>Play</span></a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Katalog</a>
+                <a href="login.html" class="btn btn-secondary btn-sm">Login</a>
+                <a href="register.html" class="btn btn-primary btn-sm">Register</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="auth-container">
+        <div class="card">
+            <h2>Login ke FlipPlay</h2>
+            <div id="alert-box" class="alert hidden"></div>
+
+            <form id="login-form" novalidate>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" placeholder="contoh@flipplay.id" required>
+                    <small class="error-text" id="error-email"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" placeholder="Masukkan password" required>
+                    <small class="error-text" id="error-password"></small>
+                </div>
+
+                <button type="submit" id="submit-btn" class="btn btn-primary btn-block">Masuk</button>
+            </form>
+
+            <p class="media-meta" style="margin-top: 16px; text-align: center;">
+                Belum punya akun? <a href="register.html">Daftar di sini</a>
+            </p>
+        </div>
+
+        <div class="card" style="padding: 16px;">
+            <p class="media-meta"><strong>Akun Demo (dari Seeder):</strong></p>
+            <p class="media-meta">Creator: <code>creator@flipplay.id</code> / <code>password123</code></p>
+            <p class="media-meta">User: <code>rizqi@student.umm.ac.id</code> / <code>password123</code></p>
+        </div>
+    </main>
+
+    <script src="config.js"></script>
+    <script src="api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const alertBox = document.querySelector('#alert-box');
+            const flashError = sessionStorage.getItem('authFlashError');
+            if (flashError) {
+                alertBox.className = 'alert alert-error';
+                alertBox.textContent = flashError;
+                sessionStorage.removeItem('authFlashError');
+            }
+
+            const form = document.querySelector('#login-form');
+            const submitBtn = document.querySelector('#submit-btn');
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                clearFieldErrors(form);
+                alertBox.className = 'alert hidden';
+
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Memproses...';
+
+                try {
+                    const response = await fetch(`${API_BASE_URL}/auth/login`, {
+                        method: 'POST',
+                        headers: {
+                            Accept: 'application/json',
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            email: form.email.value.trim(),
+                            password: form.password.value,
+                        }),
+                    });
+
+                    const result = await response.json().catch(() => ({}));
+
+                    if (!response.ok) {
+                        if (response.status === 422 && result.errors) {
+                            showFieldErrors(form, result.errors);
+                        } else {
+                            alertBox.className = 'alert alert-error';
+                            alertBox.textContent = result.message || 'Email atau password salah.';
+                        }
+                        return;
+                    }
+
+                    // Simpan token JWT dan role ke localStorage
+                    localStorage.setItem('token', result.token);
+                    localStorage.setItem('userRole', result.user.role);
+                    localStorage.setItem('userName', result.user.name);
+
+                    if (result.user.role === 'creator') {
+                        window.location.href = 'creator.html';
+                    } else {
+                        window.location.href = 'index.html';
+                    }
+                } catch (error) {
+                    alertBox.className = 'alert alert-error';
+                    alertBox.textContent = `Gagal terhubung ke server: ${error.message}`;
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Masuk';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,149 +1,115 @@
-# FlipPlay REST API - Demo Modul 4 Pemrograman Web
+# FlipPlay - Fullstack REST API & Frontend (Modul 4, 5 & 6)
 
-RESTful API untuk sistem katalog dan watchlist **FlipPlay**, dikembangkan menggunakan **Laravel 12** sebagai kelanjutan dari simulasi OOP berbasis terminal pada Modul 3.
-
----
-
-## 📌 Ringkasan Implementasi
-
-| Komponen | Implementasi di FlipPlay |
-|---|---|
-| **Framework** | Laravel 12 |
-| **Entitas Utama** | `Media` (Anime, Manga, Drama) dan `User` (Pengguna) |
-| **Relasi Eloquent** | `belongsToMany` (Many-to-Many) antara `User` dan `Media` via tabel pivot `media_user` |
-| **Validasi Input** | `StoreMediaRequest` & `AddMediaToCollectionRequest` (Form Request) |
-| **Format Response** | `MediaResource` & `UserResource` (API Resource dengan `whenLoaded` & `whenPivotLoaded`) |
-| **Error & Status Code** | 200 (OK), 201 (Created), 404 (Not Found), 409 (Conflict), 422 (Unprocessable Entity) |
-| **Konsistensi Data** | `DB::transaction()` & `lockForUpdate()` untuk mencegah *Race Condition* pada penambahan koleksi |
+Aplikasi katalog & manajemen media **FlipPlay** yang terdiri dari **Backend REST API (Laravel 12 + JWT Auth + RBAC + File Storage)** dan **Frontend JavaScript Murni** (`frontend/`) yang siap di-deploy ke **Vercel**.
 
 ---
 
-## 🗄️ Skema Database & Relasi
-
-### 1. Tabel `media`
-Menampung data katalog Anime, Manga, dan Drama (mempertahankan struktur Modul 3):
-- `id` (Primary Key)
-- `judul` (string, unique)
-- `tipe` (string: Anime, Manga, Drama)
-- `genre` (string, nullable)
-- `rating` (decimal 3,1)
-- `tahun` (integer)
-- `status` (string, default: Selesai)
-- `episode` (integer, nullable - khusus Anime & Drama)
-- `chapter` (integer, nullable - khusus Manga)
-- `studio` (string, nullable - khusus Anime)
-- `penulis` (string, nullable - khusus Manga)
-- `network` (string, nullable - khusus Drama)
-- `deskripsi` (text, nullable)
-- `timestamps`
-
-### 2. Tabel `users`
-Menampung data pengguna perpustakaan / media:
-- `id` (Primary Key)
-- `name` (string)
-- `email` (string, unique)
-- `password` (string)
-- `timestamps`
-
-### 3. Tabel Pivot `media_user`
-Menghubungkan `User` dengan `Media` (Koleksi / Watchlist pribadi):
-- `id` (Primary Key)
-- `user_id` (foreignId constrained cascade)
-- `media_id` (foreignId constrained cascade)
-- `status` (string, default: 'Sedang Ditonton')
-- `catatan` (text, nullable)
-- `timestamps`
-- Unique constraint: `['user_id', 'media_id']`
+## 🛠️ Teknologi yang Digunakan
+- **Backend**: Laravel 12, PHP 8.2+, Eloquent ORM, MySQL / SQLite
+- **Autentikasi**: JWT (`php-open-source-saver/jwt-auth`)
+- **Otorisasi**: Role-Based Access Control (`user` & `creator`)
+- **File Storage**: Laravel Filesystem (`disk: public` + `storage:link`)
+- **Frontend**: HTML5, CSS3, Vanilla JavaScript (`fetch` API + `FormData`)
+- **Pengujian**: PHPUnit & Postman Collection
 
 ---
 
-## 🚀 Endpoint API
-
-Semua endpoint didaftarkan di `routes/api.php`:
-
-### 1. Media (CRUD Standar)
-| Method | Endpoint | Fungsi | Status Code |
-|---|---|---|---|
-| `GET` | `/api/media` | Menampilkan seluruh media (mendukung query `?search=...`, `?tipe=...`, dan pagination) | 200 OK |
-| `POST` | `/api/media` | Menambahkan media baru ke sistem | 201 Created |
-| `GET` | `/api/media/{media}` | Menampilkan detail 1 media beserta pengguna yang mengoleksinya | 200 OK / 404 |
-| `PATCH` | `/api/media/{media}` | Memperbarui data media | 200 OK / 422 / 404 |
-| `DELETE`| `/api/media/{media}` | Menghapus media dari katalog | 200 OK / 404 |
-
-### 2. Users & Watchlist (Custom Actions & Relasi)
-| Method | Endpoint | Fungsi | Status Code |
-|---|---|---|---|
-| `GET` | `/api/users` | Menampilkan daftar seluruh user dan jumlah koleksinya | 200 OK |
-| `POST` | `/api/users` | Menambahkan user baru | 201 Created |
-| `GET` | `/api/users/{user}` | Menampilkan profil user beserta seluruh koleksi medianya (Eager Loading) | 200 OK / 404 |
-| `GET` | `/api/users/{user}/collection` | Menampilkan hanya daftar media yang ada di koleksi user | 200 OK |
-| `POST` | `/api/users/{user}/collection` | **Custom Action**: Menambahkan media ke watchlist (mencegah duplikat 409 & race condition) | 201 Created / 409 / 422 |
-| `PATCH` | `/api/users/{user}/collection/{media}` | **Custom Action**: Mengubah status koleksi (misal dari "Sedang Ditonton" ke "Selesai Ditonton") | 200 OK / 404 |
-| `DELETE`| `/api/users/{user}/collection/{media}` | **Custom Action**: Menghapus media dari watchlist pribadi user (detach) | 200 OK / 404 |
-
----
-
-## 🛠️ Langkah Instalasi & Pengujian
-
-### 1. Setup Environment & Database
-Buka file `.env` dan pastikan konfigurasi database sesuai dengan lingkungan Anda:
-```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=flipplay
-DB_USERNAME=root
-DB_PASSWORD=
+## 📁 Struktur Folder
+```text
+├── app/                     # Controller, Model, Middleware (CheckRole), Request, Resource
+├── config/                  # Konfigurasi auth, jwt, cors, filesystems
+├── database/                # Migrations, Seeders (DatabaseSeeder), Factories
+├── routes/                  # api.php (REST API) & web.php (/books Blade view)
+├── frontend/                # Frontend Demo Modul 6 (siap deploy ke Vercel)
+│   ├── index.html           # Halaman utama katalog FlipPlay (publik)
+│   ├── login.html           # Halaman login JWT
+│   ├── register.html        # Halaman registrasi user baru (role default: user)
+│   ├── creator.html         # Creator Studio (route guard role:creator + FormData upload)
+│   ├── api.js               # Fungsi apiFetch terpusat & helper auth/UI
+│   ├── config.js            # Konfigurasi terpusat API_BASE_URL
+│   ├── style.css            # Styling responsif dark mode
+│   └── vercel.json          # Konfigurasi deploy statis Vercel
+├── codelab-frontend/        # Frontend Codelab Modul 6
+├── modul3-cli/              # Arsip simulasi PHP OOP Modul 3
+├── FlipPlay_API_Postman_Collection.json
+└── .env.example
 ```
-*(Catatan: SQLite juga didukung penuh untuk pengujian cepat dengan `DB_CONNECTION=sqlite`).*
 
-### 2. Menjalankan Migrasi dan Seeder
+---
+
+## 👤 Akun Demo (Hasil Seeder)
+
+| Role | Email | Password | Hak Akses |
+|---|---|---|---|
+| **Creator** | `creator@flipplay.id` | `password123` | Akses penuh Creator Studio (CRUD & Upload Cover) |
+| **User** | `rizqi@student.umm.ac.id` | `password123` | Katalog publik, profile `/me`, & koleksi/watchlist |
+
+---
+
+## 🚀 Cara Menjalankan di Lokal
+
+### 1. Menjalankan Backend (Laravel API)
 ```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan jwt:secret
 php artisan migrate:fresh --seed
-```
-Perintah ini akan membuat struktur tabel dan mengisikan data awal:
-- Pengguna: **Rizqi Maulana** (`rizqi@student.umm.ac.id`)
-- Media: *Attack on Titan*, *Frieren*, *One Piece*, *Berserk*, *Crash Landing on You*.
-- Koleksi awal: Attack on Titan ("Sedang Ditonton"), One Piece ("Sedang Dibaca"), Crash Landing on You ("Selesai Ditonton").
-
-### 3. Menjalankan Server Development
-```bash
+php artisan storage:link
 php artisan serve
 ```
-Server berjalan di `http://127.0.0.1:8000`.
+*(Di Windows jika `php` default masih 8.1, gunakan `.\artisan.bat` sebagai pengganti `php artisan`.)*
 
-### 4. Menjalankan Unit & Feature Test Otomatis
-```bash
-php artisan test
-```
-Seluruh 19 unit & feature tests mencakup seluruh skenario validasi, status code, dan relasi.
+Server backend berjalan di: **`http://127.0.0.1:8000`**
+
+### 2. Menjalankan Frontend (`frontend/`)
+- **Via Live Server VS Code**: Klik kanan `frontend/index.html` → **Open with Live Server** (`http://127.0.0.1:5500/frontend/index.html`).
+- **Via PHP Built-in Server**:
+  ```bash
+  php -S 127.0.0.1:5500 -t frontend
+  ```
+  Buka **`http://127.0.0.1:5500`** di browser.
+
+> **Konfigurasi Base URL API**: Ubah nilai `API_BASE_URL` di `frontend/config.js` tanpa perlu mengubah file JS lain.
 
 ---
 
-## 🧪 Pengujian via Postman
+## 📚 Dokumentasi Endpoint API
 
-File koleksi Postman siap pakai telah disediakan di root project:
-📁 `FlipPlay_API_Postman_Collection.json`
+| Method | Endpoint | Auth | Role | Deskripsi |
+|---|---|---|---|---|
+| `POST` | `/api/auth/register` | Tidak | Public | Registrasi pengguna baru (role default `user`) |
+| `POST` | `/api/auth/login` | Tidak | Public | Login dan mendapatkan token JWT |
+| `GET` | `/api/auth/me` | Ya (Bearer) | `user`, `creator` | Mengambil profil pengguna yang sedang login |
+| `POST` | `/api/auth/logout` | Ya (Bearer) | `user`, `creator` | Logout & blacklist token JWT |
+| `GET` | `/api/media` | Tidak | Public | Menampilkan daftar katalog (filter `?search=`, `?tipe=`, pagination) |
+| `GET` | `/api/media/{media}` | Tidak | Public | Menampilkan detail satu media beserta pengguna yang mengoleksinya |
+| `POST` | `/api/media` | Ya (Bearer) | `creator` | Menambah media baru (+ opsional upload cover `file_path`) |
+| `PATCH` | `/api/media/{media}` | Ya (Bearer) | `creator` | Memperbarui data/cover media (`_method=PATCH` jika via `FormData`) |
+| `DELETE` | `/api/media/{media}` | Ya (Bearer) | `creator` | Menghapus media beserta file cover di storage |
+| `GET` | `/api/creator/media` | Ya (Bearer) | `creator` | Menampilkan daftar konten di Creator Studio |
+| `POST` | `/api/creator/media` | Ya (Bearer) | `creator` | Menambah konten baru via Creator Studio (`FormData`) |
+| `GET` | `/api/creator/media/{media}` | Ya (Bearer) | `creator` | Detail konten di Creator Studio |
+| `PATCH` | `/api/creator/media/{media}` | Ya (Bearer) | `creator` | Edit konten/cover di Creator Studio (`_method=PATCH` jika via `FormData`) |
+| `DELETE` | `/api/creator/media/{media}` | Ya (Bearer) | `creator` | Hapus konten di Creator Studio |
+| `GET` | `/api/users` | Ya (Bearer) | `user`, `creator` | Daftar pengguna beserta jumlah koleksinya |
+| `POST` | `/api/users` | Ya (Bearer) | `user`, `creator` | Membuat pengguna baru |
+| `GET` | `/api/users/{user}` | Ya (Bearer) | `user`, `creator` | Profil pengguna beserta koleksi media (eager loading) |
+| `GET` | `/api/users/{user}/collection` | Ya (Bearer) | `user`, `creator` | Daftar media di koleksi/watchlist pengguna |
+| `POST` | `/api/users/{user}/collection` | Ya (Bearer) | `user`, `creator` | Menambahkan media ke koleksi (cek duplikat `409`) |
+| `PATCH` | `/api/users/{user}/collection/{media}` | Ya (Bearer) | `user`, `creator` | Memperbarui status/catatan di koleksi pengguna |
+| `DELETE` | `/api/users/{user}/collection/{media}` | Ya (Bearer) | `user`, `creator` | Menghapus media dari koleksi pengguna |
 
-Cukup buka **Postman** -> Klik **Import** -> Pilih file `FlipPlay_API_Postman_Collection.json`.
+---
 
-Koleksi tersebut berisi skenario lengkap:
-1. **Happy Path**:
-   - `GET /api/media`
-   - `GET /api/media?search=Piece`
-   - `GET /api/media?tipe=Anime`
-   - `POST /api/media` (201 Created)
-   - `GET /api/media/1` (200 OK)
-   - `PATCH /api/media/1` (200 OK)
-   - `DELETE /api/media/5` (200 OK)
-   - `GET /api/users/1` (200 OK)
-   - `POST /api/users/1/collection` (201 Created)
-   - `PATCH /api/users/1/collection/1` (200 OK)
-   - `DELETE /api/users/1/collection/1` (200 OK)
-2. **Failure Path**:
-   - `POST /api/media` (Field kosong -> 422 Unprocessable Entity)
-   - `POST /api/media` (Judul duplikat -> 422 Unprocessable Entity)
-   - `GET /api/media/9999` (ID tidak ditemukan -> 404 Not Found)
-   - `POST /api/users/1/collection` (Media sudah ada di koleksi -> 409 Conflict)
-   - `POST /api/users/1/collection` (Media ID invalid -> 422 Unprocessable Entity)
-   - `DELETE /api/users/1/collection/9999` (Media tidak ada di koleksi -> 404 Not Found)
+## 📮 Postman Collection
+Impor file **`FlipPlay_API_Postman_Collection.json`** di root project ke dalam aplikasi Postman untuk menguji seluruh skenario *Happy Path* dan *Failure Path* (termasuk automated test scripts).
+
+---
+
+## ☁️ Deploy Frontend ke Vercel
+1. Login ke [vercel.com](https://vercel.com) → **Add New → Project** → Import repository GitHub **`Armeuu/Demo-PWeb`**.
+2. Pada bagian **Root Directory**, klik **Edit** lalu pilih folder **`frontend`**.
+3. **Framework Preset**: pilih **`Other`**.
+4. Klik **Deploy**.
+5. Setelah backend juga online (misalnya di Railway), ubah `API_BASE_URL` di `frontend/config.js` menjadi URL backend production (`https://*.up.railway.app/api`) dan pastikan domain Vercel terdaftar di `allowed_origins` pada `config/cors.php`.
