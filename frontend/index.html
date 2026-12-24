@@ -112,40 +112,26 @@
 
   <!-- Navbar -->
   <header class="fp-header sticky top-0 z-50 w-full backdrop-blur-xl">
-    <nav class="fp-container flex items-center justify-between" style="padding-top:20px;padding-bottom:20px;">
-      <a href="index.html" class="text-2xl font-black tracking-tight text-white">
+    <nav class="fp-container flex items-center justify-between" style="padding-top:18px;padding-bottom:18px;flex-wrap:wrap;gap:14px;">
+      <a href="index.html" class="text-2xl font-black tracking-tight text-white" style="text-decoration:none;">
         Flip<span class="text-secondary">Play</span>
       </a>
 
-      <ul class="hidden items-center gap-8 md:flex">
-        <li>
-          <a href="#home" class="text-sm font-medium text-white transition hover:text-secondary">Home</a>
-        </li>
-        <li>
-          <a href="#katalog" class="inline-flex items-center gap-1.5 text-sm font-medium text-purple-400 transition hover:text-purple-300">
-            <span class="inline-block h-2 w-2 rounded-full bg-purple-400 animate-pulse"></span>
-            Katalog FlipPlay
-          </a>
-        </li>
-        <li>
-          <a href="#features" class="text-sm font-medium text-zinc-300 transition hover:text-white">Features</a>
-        </li>
-        <li>
-          <a href="creator.html" id="creator-studio-menu" class="hidden rounded-full border border-purple-500/40 bg-purple-500/20 px-4 py-1.5 text-sm font-semibold text-purple-300 transition hover:bg-purple-500/30">
-            Creator Studio
-          </a>
-        </li>
-      </ul>
-
-      <div class="flex items-center gap-3">
-        <span id="user-info" class="hidden rounded-full border border-purple-500/40 bg-purple-500/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-purple-300"></span>
-        <a href="login.html" id="login-menu" class="rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;">
+        <a href="#home" style="font-size:14px;font-weight:500;color:#fafafa;text-decoration:none;">Home</a>
+        <a href="#katalog" style="font-size:14px;font-weight:500;color:#c084fc;text-decoration:none;">Katalog</a>
+        <a href="#features" style="font-size:14px;font-weight:500;color:#a1a1aa;text-decoration:none;">Features</a>
+        <a href="creator.html" id="creator-studio-menu" class="hidden" style="background:rgba(124,58,237,0.2);border:1px solid rgba(124,58,237,0.55);color:#ddd6fe;padding:7px 14px;border-radius:9999px;font-size:13px;font-weight:700;text-decoration:none;">
+          Creator Studio
+        </a>
+        <span id="user-info" class="hidden" style="background:rgba(236,72,153,0.16);border:1px solid rgba(236,72,153,0.45);color:#fbcfe8;padding:6px 12px;border-radius:9999px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;"></span>
+        <a href="login.html" id="login-menu" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:#fafafa;padding:8px 16px;border-radius:9999px;font-size:13px;font-weight:600;text-decoration:none;">
           Login
         </a>
-        <a href="register.html" id="register-menu" class="rounded-full bg-white px-5 py-2.5 text-sm font-bold text-black transition hover:bg-zinc-200">
+        <a href="register.html" id="register-menu" style="background:#fafafa;color:#09090b;padding:8px 18px;border-radius:9999px;font-size:13px;font-weight:700;text-decoration:none;">
           Register
         </a>
-        <button type="button" id="logout-btn" class="hidden rounded-full bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 cursor-pointer">
+        <button type="button" id="logout-btn" class="hidden" style="background:#dc2626;color:#fff;border:none;padding:8px 16px;border-radius:9999px;font-size:13px;font-weight:600;cursor:pointer;">
           Logout
         </button>
       </div>
