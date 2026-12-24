@@ -105,6 +105,41 @@
     @media (min-width: 768px) {
       .fp-features-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
+    .fp-desktop-nav {
+      display: none;
+      align-items: center;
+      gap: 14px;
+    }
+    .fp-burger-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fafafa;
+      cursor: pointer;
+      font-size: 20px;
+      line-height: 1;
+    }
+    .fp-burger-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .fp-mobile-menu {
+      background: rgba(9, 9, 11, 0.98);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 16px 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    @media (min-width: 768px) {
+      .fp-desktop-nav { display: flex; }
+      .fp-burger-btn { display: none; }
+      .fp-mobile-menu { display: none !important; }
+    }
   </style>
 </head>
 
@@ -112,12 +147,13 @@
 
   <!-- Navbar -->
   <header class="fp-header sticky top-0 z-50 w-full backdrop-blur-xl">
-    <nav class="fp-container flex items-center justify-between" style="padding-top:18px;padding-bottom:18px;flex-wrap:wrap;gap:14px;">
+    <nav class="fp-container flex items-center justify-between" style="padding-top:18px;padding-bottom:18px;gap:14px;">
       <a href="index.html" class="text-2xl font-black tracking-tight text-white" style="text-decoration:none;">
         Flip<span class="text-secondary">Play</span>
       </a>
 
-      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;">
+      <!-- Desktop Menu -->
+      <div class="fp-desktop-nav">
         <a href="#home" style="font-size:14px;font-weight:500;color:#fafafa;text-decoration:none;">Home</a>
         <a href="#katalog" style="font-size:14px;font-weight:500;color:#c084fc;text-decoration:none;">Katalog</a>
         <a href="#features" style="font-size:14px;font-weight:500;color:#a1a1aa;text-decoration:none;">Features</a>
@@ -135,7 +171,32 @@
           Logout
         </button>
       </div>
+
+      <!-- Mobile Hamburger Toggle -->
+      <button type="button" id="mobile-burger-btn" class="fp-burger-btn" aria-label="Toggle Menu" aria-expanded="false">
+        &#9776;
+      </button>
     </nav>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="fp-mobile-menu hidden">
+      <a href="#home" class="mobile-nav-link" style="font-size:15px;font-weight:500;color:#fafafa;text-decoration:none;padding:6px 0;">Home</a>
+      <a href="#katalog" class="mobile-nav-link" style="font-size:15px;font-weight:500;color:#c084fc;text-decoration:none;padding:6px 0;">Katalog</a>
+      <a href="#features" class="mobile-nav-link" style="font-size:15px;font-weight:500;color:#a1a1aa;text-decoration:none;padding:6px 0;">Features</a>
+      <a href="creator.html" id="mobile-creator-menu" class="hidden mobile-nav-link" style="background:rgba(124,58,237,0.2);border:1px solid rgba(124,58,237,0.55);color:#ddd6fe;padding:10px 14px;border-radius:10px;font-size:14px;font-weight:700;text-decoration:none;text-align:center;">
+        Creator Studio
+      </a>
+      <span id="mobile-user-info" class="hidden" style="color:#fbcfe8;font-size:12px;font-weight:700;text-transform:uppercase;padding:4px 0;"></span>
+      <a href="login.html" id="mobile-login-menu" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:#fafafa;padding:10px 14px;border-radius:10px;font-size:14px;font-weight:600;text-decoration:none;text-align:center;">
+        Login
+      </a>
+      <a href="register.html" id="mobile-register-menu" style="background:#fafafa;color:#09090b;padding:10px 14px;border-radius:10px;font-size:14px;font-weight:700;text-decoration:none;text-align:center;">
+        Register
+      </a>
+      <button type="button" id="mobile-logout-btn" class="hidden" style="background:#dc2626;color:#fff;border:none;padding:10px 14px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;">
+        Logout
+      </button>
+    </div>
   </header>
 
   <main class="flex-1">
@@ -341,9 +402,57 @@
       }
     }
 
+    function syncMobileNavigation() {
+      const token = getToken();
+      const role = getUserRole();
+      const name = getUserName();
+      const mCreator = document.querySelector('#mobile-creator-menu');
+      const mUserInfo = document.querySelector('#mobile-user-info');
+      const mLogin = document.querySelector('#mobile-login-menu');
+      const mRegister = document.querySelector('#mobile-register-menu');
+      const mLogout = document.querySelector('#mobile-logout-btn');
+
+      if (mCreator) {
+        mCreator.classList.toggle('hidden', !(token && role === 'creator'));
+      }
+      if (token) {
+        mLogin.classList.add('hidden');
+        mRegister.classList.add('hidden');
+        mLogout.classList.remove('hidden');
+        mLogout.onclick = logoutUser;
+        mUserInfo.classList.remove('hidden');
+        mUserInfo.textContent = `${name || 'User'} (${role || 'user'})`;
+      } else {
+        mLogin.classList.remove('hidden');
+        mRegister.classList.remove('hidden');
+        mLogout.classList.add('hidden');
+        mUserInfo.classList.add('hidden');
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       renderNavigation();
+      syncMobileNavigation();
       loadCatalog(1);
+
+      const burgerBtn = document.querySelector('#mobile-burger-btn');
+      const mobileMenu = document.querySelector('#mobile-menu');
+      if (burgerBtn && mobileMenu) {
+        burgerBtn.addEventListener('click', () => {
+          const isOpen = !mobileMenu.classList.contains('hidden');
+          mobileMenu.classList.toggle('hidden');
+          burgerBtn.setAttribute('aria-expanded', String(!isOpen));
+          burgerBtn.innerHTML = isOpen ? '&#9776;' : '&#10005;';
+        });
+
+        mobileMenu.querySelectorAll('.mobile-nav-link').forEach((link) => {
+          link.addEventListener('click', () => {
+            mobileMenu.classList.add('hidden');
+            burgerBtn.setAttribute('aria-expanded', 'false');
+            burgerBtn.innerHTML = '&#9776;';
+          });
+        });
+      }
 
       document.querySelector('#filter-form').addEventListener('submit', (e) => {
         e.preventDefault();
