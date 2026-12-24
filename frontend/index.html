@@ -7,6 +7,21 @@
   <title>FlipPlay - Entertainment Without Limits</title>
   <link rel="stylesheet" href="./output.css">
   <style>
+    :root {
+      --fp-primary: #7c3aed;
+      --fp-primary-dark: #5b21b6;
+      --fp-secondary: #ec4899;
+      --fp-accent: #f59e0b;
+      --fp-bg: #09090b;
+      --fp-surface: #18181b;
+      --fp-surface-light: #27272a;
+      --fp-text: #fafafa;
+      --fp-muted: #a1a1aa;
+    }
+    body {
+      background-color: var(--fp-bg);
+      color: var(--fp-text);
+    }
     .hidden { display: none !important; }
     .line-clamp-2 {
       display: -webkit-box;
@@ -14,21 +29,63 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+    .fp-hero-glow {
+      background: radial-gradient(ellipse at top, rgba(124, 58, 237, 0.28), rgba(236, 72, 153, 0.12) 40%, transparent 70%);
+    }
+    .fp-btn-primary {
+      background-color: var(--fp-primary);
+      color: #fff;
+    }
+    .fp-btn-primary:hover {
+      background-color: var(--fp-primary-dark);
+    }
+    .fp-card {
+      background-color: var(--fp-surface);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .fp-card:hover {
+      border-color: rgba(124, 58, 237, 0.6);
+    }
+    .fp-input {
+      background-color: var(--fp-surface);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--fp-text);
+    }
+    .fp-input:focus {
+      border-color: var(--fp-primary);
+    }
+    .fp-badge-tipe {
+      background-color: rgba(9, 9, 11, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fafafa;
+    }
+    .fp-badge-anime { color: #93c5fd; border-color: rgba(59, 130, 246, 0.45); }
+    .fp-badge-manga { color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
+    .fp-badge-drama { color: #f9a8d4; border-color: rgba(236, 72, 153, 0.45); }
+    .fp-badge-rating {
+      background-color: rgba(9, 9, 11, 0.82);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--fp-accent);
+    }
+    .fp-header {
+      background-color: rgba(9, 9, 11, 0.9);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
   </style>
 </head>
 
-<body class="bg-zinc-950 text-white antialiased min-h-screen flex flex-col">
+<body class="bg-background text-text antialiased min-h-screen flex flex-col">
 
   <!-- Navbar -->
-  <header class="sticky top-0 z-50 w-full border-b border-white/10 bg-zinc-950/90 backdrop-blur-xl">
+  <header class="fp-header sticky top-0 z-50 w-full backdrop-blur-xl">
     <nav class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-8">
       <a href="index.html" class="text-2xl font-black tracking-tight text-white">
-        Flip<span class="text-purple-400">Play</span>
+        Flip<span class="text-secondary">Play</span>
       </a>
 
       <ul class="hidden items-center gap-8 md:flex">
         <li>
-          <a href="#home" class="text-sm font-medium text-white transition hover:text-purple-400">Home</a>
+          <a href="#home" class="text-sm font-medium text-white transition hover:text-secondary">Home</a>
         </li>
         <li>
           <a href="#katalog" class="inline-flex items-center gap-1.5 text-sm font-medium text-purple-400 transition hover:text-purple-300">
@@ -40,15 +97,15 @@
           <a href="#features" class="text-sm font-medium text-zinc-300 transition hover:text-white">Features</a>
         </li>
         <li>
-          <a href="creator.html" id="creator-studio-menu" class="hidden rounded-full border border-purple-500/40 bg-purple-500/15 px-4 py-1.5 text-sm font-semibold text-purple-300 transition hover:bg-purple-500/25">
+          <a href="creator.html" id="creator-studio-menu" class="hidden rounded-full border border-purple-500/40 bg-purple-500/20 px-4 py-1.5 text-sm font-semibold text-purple-300 transition hover:bg-purple-500/30">
             Creator Studio
           </a>
         </li>
       </ul>
 
       <div class="flex items-center gap-3">
-        <span id="user-info" class="hidden rounded-full border border-purple-500/40 bg-purple-500/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-purple-300"></span>
-        <a href="login.html" id="login-menu" class="rounded-full border border-white/20 bg-white/5 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/15">
+        <span id="user-info" class="hidden rounded-full border border-purple-500/40 bg-purple-500/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-purple-300"></span>
+        <a href="login.html" id="login-menu" class="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20">
           Login
         </a>
         <a href="register.html" id="register-menu" class="rounded-full bg-white px-5 py-2 text-sm font-bold text-black transition hover:bg-zinc-200">
@@ -64,23 +121,23 @@
   <main class="flex-1">
     <!-- Hero Section -->
     <section id="home" class="relative overflow-hidden border-b border-white/10">
-      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(168,85,247,0.25),_transparent_60%)]"></div>
+      <div class="fp-hero-glow pointer-events-none absolute inset-0"></div>
       <div class="relative mx-auto max-w-7xl px-6 py-20 lg:px-8 lg:py-28 text-center">
-        <span class="inline-flex items-center gap-2 rounded-full border border-purple-500/30 bg-purple-500/10 px-4 py-1.5 text-xs font-semibold text-purple-300 mb-6">
+        <span class="inline-flex items-center gap-2 rounded-full border border-purple-500/30 bg-purple-500/15 px-4 py-1.5 text-xs font-semibold text-purple-300 mb-6">
           <span class="h-1.5 w-1.5 rounded-full bg-purple-400"></span>
           FlipPlay &middot; REST API + JWT + Creator Studio
         </span>
-        <h1 class="mx-auto max-w-3xl text-4xl font-black tracking-tight sm:text-6xl">
-          Entertainment <span class="text-purple-400">Without Limits</span>
+        <h1 class="mx-auto max-w-3xl text-4xl font-black tracking-tight text-white sm:text-6xl">
+          Entertainment <span class="text-secondary">Without Limits</span>
         </h1>
-        <p class="mx-auto mt-5 max-w-2xl text-base text-zinc-400 sm:text-lg">
+        <p class="mx-auto mt-5 max-w-2xl text-base text-muted sm:text-lg">
           Temukan dan kelola koleksi Anime, Manga, serta Drama terbaik secara real-time langsung dari REST API Laravel FlipPlay.
         </p>
         <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
           <a href="#katalog" class="rounded-full bg-white px-6 py-3 text-sm font-bold text-black transition hover:bg-zinc-200">
             Jelajahi Katalog
           </a>
-          <a href="login.html" class="rounded-full border border-white/20 bg-white/5 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/15">
+          <a href="login.html" class="rounded-full border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/20">
             Masuk ke Akun
           </a>
         </div>
@@ -91,8 +148,8 @@
     <section id="katalog" class="mx-auto max-w-7xl px-6 py-16 lg:px-8">
       <div class="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div>
-          <h2 class="text-3xl font-black tracking-tight">Katalog <span class="text-purple-400">FlipPlay</span></h2>
-          <p class="mt-2 text-sm text-zinc-400">Data live dari REST API Laravel dengan filter pencarian, kategori, dan pagination.</p>
+          <h2 class="text-3xl font-black tracking-tight text-white">Katalog <span class="text-secondary">FlipPlay</span></h2>
+          <p class="mt-2 text-sm text-muted">Data live dari REST API Laravel dengan filter pencarian, kategori, dan pagination.</p>
         </div>
 
         <form id="filter-form" class="flex flex-wrap items-center gap-3">
@@ -100,21 +157,21 @@
             type="text"
             id="search-input"
             placeholder="Cari judul media..."
-            class="w-full sm:w-56 rounded-xl border border-white/15 bg-zinc-900 px-4 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-purple-500"
+            class="fp-input w-full sm:w-56 rounded-xl px-4 py-2.5 text-sm outline-none"
           >
           <select
             id="tipe-select"
-            class="rounded-xl border border-white/15 bg-zinc-900 px-4 py-2.5 text-sm text-white outline-none focus:border-purple-500"
+            class="fp-input rounded-xl px-4 py-2.5 text-sm outline-none"
           >
             <option value="">Semua Tipe</option>
             <option value="Anime">Anime</option>
             <option value="Manga">Manga</option>
             <option value="Drama">Drama</option>
           </select>
-          <button type="submit" class="rounded-xl bg-purple-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-purple-500 cursor-pointer">
+          <button type="submit" class="fp-btn-primary rounded-xl px-5 py-2.5 text-sm font-semibold transition cursor-pointer">
             Cari
           </button>
-          <button type="button" id="reset-btn" class="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-semibold text-zinc-300 transition hover:bg-white/10 cursor-pointer">
+          <button type="button" id="reset-btn" class="rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm font-semibold text-zinc-200 transition hover:bg-white/20 cursor-pointer">
             Reset
           </button>
         </form>
@@ -122,7 +179,7 @@
 
       <!-- Alert & Loading -->
       <div id="alert-box" class="hidden mb-6 rounded-xl border border-red-500/40 bg-red-500/15 px-4 py-3 text-sm text-red-300"></div>
-      <div id="status-message" class="py-12 text-center text-sm text-zinc-400">Memuat data katalog...</div>
+      <div id="status-message" class="py-12 text-center text-sm text-muted">Memuat data katalog...</div>
 
       <!-- Media Grid -->
       <div id="media-grid" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"></div>
@@ -132,38 +189,38 @@
     </section>
 
     <!-- Features Section -->
-    <section id="features" class="border-t border-white/10 bg-zinc-900/40">
+    <section id="features" class="border-t border-white/10 bg-surface">
       <div class="mx-auto max-w-7xl px-6 py-16 lg:px-8">
         <div class="grid gap-6 md:grid-cols-3">
-          <div class="rounded-2xl border border-white/10 bg-zinc-900/80 p-6">
+          <div class="fp-card rounded-2xl p-6">
             <h3 class="text-lg font-bold text-white">Autentikasi JWT</h3>
-            <p class="mt-2 text-sm text-zinc-400">Register, login, dan proteksi sesi dengan token Bearer serta auto-redirect saat sesi berakhir (401).</p>
+            <p class="mt-2 text-sm text-muted">Register, login, dan proteksi sesi dengan token Bearer serta auto-redirect saat sesi berakhir (401).</p>
           </div>
-          <div class="rounded-2xl border border-white/10 bg-zinc-900/80 p-6">
+          <div class="fp-card rounded-2xl p-6">
             <h3 class="text-lg font-bold text-white">Role-Based Access</h3>
-            <p class="mt-2 text-sm text-zinc-400">Akses Creator Studio dilindungi middleware role:creator di backend serta route guard di frontend.</p>
+            <p class="mt-2 text-sm text-muted">Akses Creator Studio dilindungi middleware role:creator di backend serta route guard di frontend.</p>
           </div>
-          <div class="rounded-2xl border border-white/10 bg-zinc-900/80 p-6">
+          <div class="fp-card rounded-2xl p-6">
             <h3 class="text-lg font-bold text-white">Upload Cover & API</h3>
-            <p class="mt-2 text-sm text-zinc-400">Upload thumbnail menggunakan FormData langsung ke storage publik Laravel dengan tampilan real-time.</p>
+            <p class="mt-2 text-sm text-muted">Upload thumbnail menggunakan FormData langsung ke storage publik Laravel dengan tampilan real-time.</p>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="border-t border-white/10 py-8 text-center text-xs text-zinc-500">
+  <footer class="border-t border-white/10 py-8 text-center text-xs text-muted">
     &copy; 2026 FlipPlay &middot; Praktikum Pemrograman Web UMM
   </footer>
 
   <script src="config.js"></script>
   <script src="api.js"></script>
   <script>
-    function getTipeBadgeStyle(tipe) {
-      if (tipe === 'Anime') return 'border-blue-500/30 bg-blue-500/20 text-blue-300';
-      if (tipe === 'Manga') return 'border-amber-500/30 bg-amber-500/20 text-amber-300';
-      if (tipe === 'Drama') return 'border-pink-500/30 bg-pink-500/20 text-pink-300';
-      return 'border-purple-500/30 bg-purple-500/20 text-purple-300';
+    function getTipeBadgeClass(tipe) {
+      if (tipe === 'Anime') return 'fp-badge-tipe fp-badge-anime';
+      if (tipe === 'Manga') return 'fp-badge-tipe fp-badge-manga';
+      if (tipe === 'Drama') return 'fp-badge-tipe fp-badge-drama';
+      return 'fp-badge-tipe';
     }
 
     async function loadCatalog(page = 1) {
@@ -196,34 +253,34 @@
         statusEl.textContent = '';
         gridEl.innerHTML = items.map((item) => {
           const coverHtml = item.file_url
-            ? `<img src="${escapeHtml(item.file_url)}" alt="${escapeHtml(item.judul)}" class="h-52 w-full object-cover transition duration-300 group-hover:scale-105">`
-            : `<div class="flex h-52 w-full items-center justify-center bg-zinc-800 text-xs font-medium text-zinc-500">Tidak ada cover</div>`;
+            ? `<img src="${escapeHtml(item.file_url)}" alt="${escapeHtml(item.judul)}" style="height:210px;width:100%;object-fit:cover;display:block;">`
+            : `<div style="height:210px;width:100%;background:#27272a;color:#a1a1aa;display:flex;align-items:center;justify-content:center;font-size:12px;">Tidak ada cover</div>`;
 
           const detail = item.tipe === 'Manga'
             ? `${item.chapter ?? '-'} Ch`
             : `${item.episode ?? '-'} Eps`;
 
           return `
-            <article class="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-zinc-900 transition hover:border-purple-500/50">
-              <div class="relative overflow-hidden">
+            <article class="fp-card flex flex-col overflow-hidden rounded-2xl transition">
+              <div style="position:relative;overflow:hidden;">
                 ${coverHtml}
-                <span class="absolute top-3 left-3 rounded-full border px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider backdrop-blur-md ${getTipeBadgeStyle(item.tipe)}">
+                <span class="${getTipeBadgeClass(item.tipe)}" style="position:absolute;top:12px;left:12px;border-radius:9999px;padding:3px 10px;font-size:11px;font-weight:700;text-transform:uppercase;backdrop-filter:blur(6px);">
                   ${escapeHtml(item.tipe)}
                 </span>
-                <span class="absolute top-3 right-3 rounded-full border border-white/15 bg-black/70 px-2.5 py-0.5 text-xs font-bold text-amber-300 backdrop-blur-md">
+                <span class="fp-badge-rating" style="position:absolute;top:12px;right:12px;border-radius:9999px;padding:3px 10px;font-size:11px;font-weight:700;backdrop-filter:blur(6px);">
                   &#9733; ${item.rating ?? 0}
                 </span>
               </div>
               <div class="flex flex-1 flex-col gap-2 p-5">
                 <h3 class="text-base font-bold text-white">${escapeHtml(item.judul)}</h3>
-                <p class="text-xs text-zinc-400">Tahun ${item.tahun} &middot; ${escapeHtml(detail)} &middot; ${escapeHtml(item.genre || '-')}</p>
+                <p class="text-xs text-muted">Tahun ${item.tahun} &middot; ${escapeHtml(detail)} &middot; ${escapeHtml(item.genre || '-')}</p>
                 <p class="line-clamp-2 text-xs text-zinc-300">${escapeHtml(item.deskripsi || '-')}</p>
               </div>
               <div class="flex items-center justify-between border-t border-white/10 px-5 py-3">
-                <span class="text-xs font-medium text-emerald-400">${escapeHtml(item.status || '-')}</span>
+                <span style="color:#34d399;font-size:12px;font-weight:600;">${escapeHtml(item.status || '-')}</span>
                 ${item.file_url
-                  ? `<a href="${escapeHtml(item.file_url)}" target="_blank" rel="noopener" class="rounded-lg border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-white transition hover:bg-white/15">Lihat File</a>`
-                  : `<span class="text-xs text-zinc-500">No file</span>`}
+                  ? `<a href="${escapeHtml(item.file_url)}" target="_blank" rel="noopener" class="rounded-lg border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-white transition hover:bg-white/20">Lihat File</a>`
+                  : `<span class="text-xs text-muted">No file</span>`}
               </div>
             </article>
           `;
@@ -244,20 +301,20 @@
 
       if (meta.current_page > 1) {
         const prevBtn = document.createElement('button');
-        prevBtn.className = 'rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/15 cursor-pointer';
+        prevBtn.className = 'rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20 cursor-pointer';
         prevBtn.textContent = 'Sebelumnya';
         prevBtn.onclick = () => loadCatalog(meta.current_page - 1);
         paginationEl.appendChild(prevBtn);
       }
 
       const info = document.createElement('span');
-      info.className = 'text-xs text-zinc-400';
+      info.className = 'text-xs text-muted';
       info.textContent = `Halaman ${meta.current_page} dari ${meta.last_page}`;
       paginationEl.appendChild(info);
 
       if (meta.current_page < meta.last_page) {
         const nextBtn = document.createElement('button');
-        nextBtn.className = 'rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/15 cursor-pointer';
+        nextBtn.className = 'rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20 cursor-pointer';
         nextBtn.textContent = 'Berikutnya';
         nextBtn.onclick = () => loadCatalog(meta.current_page + 1);
         paginationEl.appendChild(nextBtn);
