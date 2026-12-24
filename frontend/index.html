@@ -68,8 +68,42 @@
       color: var(--fp-accent);
     }
     .fp-header {
-      background-color: rgba(9, 9, 11, 0.9);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background-color: rgba(9, 9, 11, 0.92);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .fp-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding-left: 24px;
+      padding-right: 24px;
+    }
+    @media (min-width: 1024px) {
+      .fp-container {
+        padding-left: 40px;
+        padding-right: 40px;
+      }
+    }
+    .fp-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 28px;
+    }
+    @media (min-width: 640px) {
+      .fp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      .fp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1280px) {
+      .fp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .fp-features-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      gap: 28px;
+    }
+    @media (min-width: 768px) {
+      .fp-features-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
   </style>
 </head>
@@ -78,7 +112,7 @@
 
   <!-- Navbar -->
   <header class="fp-header sticky top-0 z-50 w-full backdrop-blur-xl">
-    <nav class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-8">
+    <nav class="fp-container flex items-center justify-between" style="padding-top:20px;padding-bottom:20px;">
       <a href="index.html" class="text-2xl font-black tracking-tight text-white">
         Flip<span class="text-secondary">Play</span>
       </a>
@@ -105,13 +139,13 @@
 
       <div class="flex items-center gap-3">
         <span id="user-info" class="hidden rounded-full border border-purple-500/40 bg-purple-500/20 px-3 py-1 text-xs font-bold uppercase tracking-wider text-purple-300"></span>
-        <a href="login.html" id="login-menu" class="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20">
+        <a href="login.html" id="login-menu" class="rounded-full border border-white/20 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/20">
           Login
         </a>
-        <a href="register.html" id="register-menu" class="rounded-full bg-white px-5 py-2 text-sm font-bold text-black transition hover:bg-zinc-200">
+        <a href="register.html" id="register-menu" class="rounded-full bg-white px-5 py-2.5 text-sm font-bold text-black transition hover:bg-zinc-200">
           Register
         </a>
-        <button type="button" id="logout-btn" class="hidden rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 cursor-pointer">
+        <button type="button" id="logout-btn" class="hidden rounded-full bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 cursor-pointer">
           Logout
         </button>
       </div>
@@ -122,22 +156,22 @@
     <!-- Hero Section -->
     <section id="home" class="relative overflow-hidden border-b border-white/10">
       <div class="fp-hero-glow pointer-events-none absolute inset-0"></div>
-      <div class="relative mx-auto max-w-7xl px-6 py-20 lg:px-8 lg:py-28 text-center">
-        <span class="inline-flex items-center gap-2 rounded-full border border-purple-500/30 bg-purple-500/15 px-4 py-1.5 text-xs font-semibold text-purple-300 mb-6">
+      <div class="fp-container relative text-center" style="padding-top:110px;padding-bottom:110px;">
+        <span class="inline-flex items-center gap-2 rounded-full border border-purple-500/30 bg-purple-500/15 px-4 py-1.5 text-xs font-semibold text-purple-300" style="margin-bottom:28px;">
           <span class="h-1.5 w-1.5 rounded-full bg-purple-400"></span>
           FlipPlay &middot; REST API + JWT + Creator Studio
         </span>
-        <h1 class="mx-auto max-w-3xl text-4xl font-black tracking-tight text-white sm:text-6xl">
+        <h1 class="mx-auto max-w-3xl text-4xl font-black tracking-tight text-white sm:text-6xl" style="line-height:1.12;">
           Entertainment <span class="text-secondary">Without Limits</span>
         </h1>
-        <p class="mx-auto mt-5 max-w-2xl text-base text-muted sm:text-lg">
+        <p class="mx-auto max-w-2xl text-base text-muted sm:text-lg" style="margin-top:24px;line-height:1.7;">
           Temukan dan kelola koleksi Anime, Manga, serta Drama terbaik secara real-time langsung dari REST API Laravel FlipPlay.
         </p>
-        <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
-          <a href="#katalog" class="rounded-full bg-white px-6 py-3 text-sm font-bold text-black transition hover:bg-zinc-200">
+        <div class="flex flex-wrap items-center justify-center gap-4" style="margin-top:36px;">
+          <a href="#katalog" class="rounded-full bg-white px-7 py-3.5 text-sm font-bold text-black transition hover:bg-zinc-200">
             Jelajahi Katalog
           </a>
-          <a href="login.html" class="rounded-full border border-white/20 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white/20">
+          <a href="login.html" class="rounded-full border border-white/20 bg-white/10 px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-white/20">
             Masuk ke Akun
           </a>
         </div>
@@ -145,11 +179,11 @@
     </section>
 
     <!-- Katalog API Section -->
-    <section id="katalog" class="mx-auto max-w-7xl px-6 py-16 lg:px-8">
-      <div class="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+    <section id="katalog" class="fp-container" style="padding-top:80px;padding-bottom:96px;">
+      <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between" style="margin-bottom:44px;">
         <div>
           <h2 class="text-3xl font-black tracking-tight text-white">Katalog <span class="text-secondary">FlipPlay</span></h2>
-          <p class="mt-2 text-sm text-muted">Data live dari REST API Laravel dengan filter pencarian, kategori, dan pagination.</p>
+          <p class="text-sm text-muted" style="margin-top:10px;">Data live dari REST API Laravel dengan filter pencarian, kategori, dan pagination.</p>
         </div>
 
         <form id="filter-form" class="flex flex-wrap items-center gap-3">
@@ -157,59 +191,59 @@
             type="text"
             id="search-input"
             placeholder="Cari judul media..."
-            class="fp-input w-full sm:w-56 rounded-xl px-4 py-2.5 text-sm outline-none"
+            class="fp-input w-full sm:w-64 rounded-xl px-4 py-3 text-sm outline-none"
           >
           <select
             id="tipe-select"
-            class="fp-input rounded-xl px-4 py-2.5 text-sm outline-none"
+            class="fp-input rounded-xl px-4 py-3 text-sm outline-none"
           >
             <option value="">Semua Tipe</option>
             <option value="Anime">Anime</option>
             <option value="Manga">Manga</option>
             <option value="Drama">Drama</option>
           </select>
-          <button type="submit" class="fp-btn-primary rounded-xl px-5 py-2.5 text-sm font-semibold transition cursor-pointer">
+          <button type="submit" class="fp-btn-primary rounded-xl px-6 py-3 text-sm font-semibold transition cursor-pointer">
             Cari
           </button>
-          <button type="button" id="reset-btn" class="rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm font-semibold text-zinc-200 transition hover:bg-white/20 cursor-pointer">
+          <button type="button" id="reset-btn" class="rounded-xl border border-white/15 bg-white/10 px-5 py-3 text-sm font-semibold text-zinc-200 transition hover:bg-white/20 cursor-pointer">
             Reset
           </button>
         </form>
       </div>
 
       <!-- Alert & Loading -->
-      <div id="alert-box" class="hidden mb-6 rounded-xl border border-red-500/40 bg-red-500/15 px-4 py-3 text-sm text-red-300"></div>
-      <div id="status-message" class="py-12 text-center text-sm text-muted">Memuat data katalog...</div>
+      <div id="alert-box" class="hidden rounded-xl border border-red-500/40 bg-red-500/15 px-5 py-4 text-sm text-red-300" style="margin-bottom:28px;"></div>
+      <div id="status-message" class="text-center text-sm text-muted" style="padding:56px 0;">Memuat data katalog...</div>
 
       <!-- Media Grid -->
-      <div id="media-grid" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"></div>
+      <div id="media-grid" class="fp-grid"></div>
 
       <!-- Pagination -->
-      <div id="pagination" class="mt-10 flex items-center justify-center gap-3"></div>
+      <div id="pagination" class="flex items-center justify-center gap-4" style="margin-top:48px;"></div>
     </section>
 
     <!-- Features Section -->
     <section id="features" class="border-t border-white/10 bg-surface">
-      <div class="mx-auto max-w-7xl px-6 py-16 lg:px-8">
-        <div class="grid gap-6 md:grid-cols-3">
-          <div class="fp-card rounded-2xl p-6">
+      <div class="fp-container" style="padding-top:80px;padding-bottom:80px;">
+        <div class="fp-features-grid">
+          <div class="fp-card rounded-2xl" style="padding:28px;">
             <h3 class="text-lg font-bold text-white">Autentikasi JWT</h3>
-            <p class="mt-2 text-sm text-muted">Register, login, dan proteksi sesi dengan token Bearer serta auto-redirect saat sesi berakhir (401).</p>
+            <p class="text-sm text-muted" style="margin-top:10px;line-height:1.65;">Register, login, dan proteksi sesi dengan token Bearer serta auto-redirect saat sesi berakhir (401).</p>
           </div>
-          <div class="fp-card rounded-2xl p-6">
+          <div class="fp-card rounded-2xl" style="padding:28px;">
             <h3 class="text-lg font-bold text-white">Role-Based Access</h3>
-            <p class="mt-2 text-sm text-muted">Akses Creator Studio dilindungi middleware role:creator di backend serta route guard di frontend.</p>
+            <p class="text-sm text-muted" style="margin-top:10px;line-height:1.65;">Akses Creator Studio dilindungi middleware role:creator di backend serta route guard di frontend.</p>
           </div>
-          <div class="fp-card rounded-2xl p-6">
+          <div class="fp-card rounded-2xl" style="padding:28px;">
             <h3 class="text-lg font-bold text-white">Upload Cover & API</h3>
-            <p class="mt-2 text-sm text-muted">Upload thumbnail menggunakan FormData langsung ke storage publik Laravel dengan tampilan real-time.</p>
+            <p class="text-sm text-muted" style="margin-top:10px;line-height:1.65;">Upload thumbnail menggunakan FormData langsung ke storage publik Laravel dengan tampilan real-time.</p>
           </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="border-t border-white/10 py-8 text-center text-xs text-muted">
+  <footer class="border-t border-white/10 text-center text-xs text-muted" style="padding:36px 24px;">
     &copy; 2026 FlipPlay &middot; Praktikum Pemrograman Web UMM
   </footer>
 
