@@ -14,8 +14,19 @@ class MediaResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        $fileUrl = null;
+        if ($this->file_path) {
+            if (str_starts_with($this->file_path, 'http://') || str_starts_with($this->file_path, 'https://')) {
+                $fileUrl = $this->file_path;
+            } else {
+                $baseUrl = rtrim($request->getSchemeAndHttpHost(), '/');
+                $fileUrl = $baseUrl . '/storage/' . ltrim($this->file_path, '/');
+            }
+        }
+
         return [
             'id' => $this->id,
+            'user_id' => $this->user_id,
             'judul' => $this->judul,
             'tipe' => $this->tipe,
             'genre' => $this->genre,
@@ -29,8 +40,9 @@ class MediaResource extends JsonResource
             'network' => $this->network,
             'deskripsi' => $this->deskripsi,
             'file_path' => $this->file_path,
-            'file_url' => $this->file_path ? asset('storage/' . $this->file_path) : null,
+            'file_url' => $fileUrl,
             'info_singkat' => $this->info_singkat,
+            'creator' => new UserResource($this->whenLoaded('creator')),
             'koleksi_info' => $this->whenPivotLoaded('media_user', function () {
                 return [
                     'status_koleksi' => $this->pivot->status,

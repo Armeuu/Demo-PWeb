@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
+use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -54,12 +55,45 @@ class AuthController extends Controller
     }
 
     /**
-     * Mengambil profil pengguna yang sedang terautentikasi.
+     * Mengambil profil pengguna yang sedang terautentikasi beserta ringkasan jumlah koleksi.
      */
     public function me(): JsonResponse
     {
+        /** @var User $user */
+        $user = auth('api')->user();
+        $user->loadCount(['media', 'createdMedia']);
+
         return response()->json([
-            'user' => new UserResource(auth('api')->user()),
+            'user' => new UserResource($user),
+        ], 200);
+    }
+
+    /**
+     * Memperbarui profil pengguna yang sedang login (nama, email, password).
+     * Role tidak dapat diubah melalui endpoint ini.
+     */
+    public function updateProfile(UpdateProfileRequest $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = auth('api')->user();
+        $validated = $request->validated();
+
+        if (array_key_exists('name', $validated)) {
+            $user->name = $validated['name'];
+        }
+        if (array_key_exists('email', $validated)) {
+            $user->email = $validated['email'];
+        }
+        if (!empty($validated['password'])) {
+            $user->password = $validated['password'];
+        }
+
+        $user->save();
+        $user->loadCount(['media', 'createdMedia']);
+
+        return response()->json([
+            'message' => 'Profil berhasil diperbarui',
+            'user' => new UserResource($user),
         ], 200);
     }
 

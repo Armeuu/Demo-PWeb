@@ -1,471 +1,414 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FlipPlay - Entertainment Without Limits</title>
+  <title>FlipPlay — Digital Entertainment Platform | Watch, Read &amp; Discover</title>
   <link rel="stylesheet" href="./output.css">
-  <style>
-    :root {
-      --fp-primary: #7c3aed;
-      --fp-primary-dark: #5b21b6;
-      --fp-secondary: #ec4899;
-      --fp-accent: #f59e0b;
-      --fp-bg: #09090b;
-      --fp-surface: #18181b;
-      --fp-surface-light: #27272a;
-      --fp-text: #fafafa;
-      --fp-muted: #a1a1aa;
-    }
-    body {
-      background-color: var(--fp-bg);
-      color: var(--fp-text);
-    }
-    .hidden { display: none !important; }
-    .line-clamp-2 {
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .fp-hero-glow {
-      background: radial-gradient(ellipse at top, rgba(124, 58, 237, 0.28), rgba(236, 72, 153, 0.12) 40%, transparent 70%);
-    }
-    .fp-btn-primary {
-      background-color: var(--fp-primary);
-      color: #fff;
-    }
-    .fp-btn-primary:hover {
-      background-color: var(--fp-primary-dark);
-    }
-    .fp-card {
-      background-color: var(--fp-surface);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-    .fp-card:hover {
-      border-color: rgba(124, 58, 237, 0.6);
-    }
-    .fp-input {
-      background-color: var(--fp-surface);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      color: var(--fp-text);
-    }
-    .fp-input:focus {
-      border-color: var(--fp-primary);
-    }
-    .fp-badge-tipe {
-      background-color: rgba(9, 9, 11, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #fafafa;
-    }
-    .fp-badge-anime { color: #93c5fd; border-color: rgba(59, 130, 246, 0.45); }
-    .fp-badge-manga { color: #fcd34d; border-color: rgba(245, 158, 11, 0.45); }
-    .fp-badge-drama { color: #f9a8d4; border-color: rgba(236, 72, 153, 0.45); }
-    .fp-badge-rating {
-      background-color: rgba(9, 9, 11, 0.82);
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      color: var(--fp-accent);
-    }
-    .fp-header {
-      background-color: rgba(9, 9, 11, 0.92);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .fp-container {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding-left: 24px;
-      padding-right: 24px;
-    }
-    @media (min-width: 1024px) {
-      .fp-container {
-        padding-left: 40px;
-        padding-right: 40px;
-      }
-    }
-    .fp-grid {
-      display: grid;
-      grid-template-columns: repeat(1, minmax(0, 1fr));
-      gap: 28px;
-    }
-    @media (min-width: 640px) {
-      .fp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (min-width: 1024px) {
-      .fp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-    @media (min-width: 1280px) {
-      .fp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    }
-    .fp-features-grid {
-      display: grid;
-      grid-template-columns: repeat(1, minmax(0, 1fr));
-      gap: 28px;
-    }
-    @media (min-width: 768px) {
-      .fp-features-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-    .fp-desktop-nav {
-      display: none;
-      align-items: center;
-      gap: 14px;
-    }
-    .fp-burger-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      background: rgba(255, 255, 255, 0.06);
-      color: #fafafa;
-      cursor: pointer;
-      font-size: 20px;
-      line-height: 1;
-    }
-    .fp-burger-btn:hover {
-      background: rgba(255, 255, 255, 0.14);
-    }
-    .fp-mobile-menu {
-      background: rgba(9, 9, 11, 0.98);
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 16px 24px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    @media (min-width: 768px) {
-      .fp-desktop-nav { display: flex; }
-      .fp-burger-btn { display: none; }
-      .fp-mobile-menu { display: none !important; }
-    }
-  </style>
 </head>
+<body class="min-h-screen flex flex-col bg-background text-text antialiased">
 
-<body class="bg-background text-text antialiased min-h-screen flex flex-col">
-
-  <!-- Navbar -->
-  <header class="fp-header sticky top-0 z-50 w-full backdrop-blur-xl">
-    <nav class="fp-container flex items-center justify-between" style="padding-top:18px;padding-bottom:18px;gap:14px;">
-      <a href="index.html" class="text-2xl font-black tracking-tight text-white" style="text-decoration:none;">
-        Flip<span class="text-secondary">Play</span>
-      </a>
-
-      <!-- Desktop Menu -->
-      <div class="fp-desktop-nav">
-        <a href="#home" style="font-size:14px;font-weight:500;color:#fafafa;text-decoration:none;">Home</a>
-        <a href="#katalog" style="font-size:14px;font-weight:500;color:#c084fc;text-decoration:none;">Katalog</a>
-        <a href="#features" style="font-size:14px;font-weight:500;color:#a1a1aa;text-decoration:none;">Features</a>
-        <a href="creator.html" id="creator-studio-menu" class="hidden" style="background:rgba(124,58,237,0.2);border:1px solid rgba(124,58,237,0.55);color:#ddd6fe;padding:7px 14px;border-radius:9999px;font-size:13px;font-weight:700;text-decoration:none;">
-          Creator Studio
-        </a>
-        <span id="user-info" class="hidden" style="background:rgba(236,72,153,0.16);border:1px solid rgba(236,72,153,0.45);color:#fbcfe8;padding:6px 12px;border-radius:9999px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;"></span>
-        <a href="login.html" id="login-menu" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:#fafafa;padding:8px 16px;border-radius:9999px;font-size:13px;font-weight:600;text-decoration:none;">
-          Login
-        </a>
-        <a href="register.html" id="register-menu" style="background:#fafafa;color:#09090b;padding:8px 18px;border-radius:9999px;font-size:13px;font-weight:700;text-decoration:none;">
-          Register
-        </a>
-        <button type="button" id="logout-btn" class="hidden" style="background:#dc2626;color:#fff;border:none;padding:8px 16px;border-radius:9999px;font-size:13px;font-weight:600;cursor:pointer;">
-          Logout
-        </button>
-      </div>
-
-      <!-- Mobile Hamburger Toggle -->
-      <button type="button" id="mobile-burger-btn" class="fp-burger-btn" aria-label="Toggle Menu" aria-expanded="false">
-        &#9776;
-      </button>
-    </nav>
-
-    <!-- Mobile Dropdown Menu -->
-    <div id="mobile-menu" class="fp-mobile-menu hidden">
-      <a href="#home" class="mobile-nav-link" style="font-size:15px;font-weight:500;color:#fafafa;text-decoration:none;padding:6px 0;">Home</a>
-      <a href="#katalog" class="mobile-nav-link" style="font-size:15px;font-weight:500;color:#c084fc;text-decoration:none;padding:6px 0;">Katalog</a>
-      <a href="#features" class="mobile-nav-link" style="font-size:15px;font-weight:500;color:#a1a1aa;text-decoration:none;padding:6px 0;">Features</a>
-      <a href="creator.html" id="mobile-creator-menu" class="hidden mobile-nav-link" style="background:rgba(124,58,237,0.2);border:1px solid rgba(124,58,237,0.55);color:#ddd6fe;padding:10px 14px;border-radius:10px;font-size:14px;font-weight:700;text-decoration:none;text-align:center;">
-        Creator Studio
-      </a>
-      <span id="mobile-user-info" class="hidden" style="color:#fbcfe8;font-size:12px;font-weight:700;text-transform:uppercase;padding:4px 0;"></span>
-      <a href="login.html" id="mobile-login-menu" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:#fafafa;padding:10px 14px;border-radius:10px;font-size:14px;font-weight:600;text-decoration:none;text-align:center;">
-        Login
-      </a>
-      <a href="register.html" id="mobile-register-menu" style="background:#fafafa;color:#09090b;padding:10px 14px;border-radius:10px;font-size:14px;font-weight:700;text-decoration:none;text-align:center;">
-        Register
-      </a>
-      <button type="button" id="mobile-logout-btn" class="hidden" style="background:#dc2626;color:#fff;border:none;padding:10px 14px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;">
-        Logout
-      </button>
-    </div>
-  </header>
+  <!-- 1. Semantic Navbar -->
+  <header id="app-navbar"></header>
 
   <main class="flex-1">
-    <!-- Hero Section -->
+    <!-- 2. Hero Section -->
     <section id="home" class="relative overflow-hidden border-b border-white/10">
-      <div class="fp-hero-glow pointer-events-none absolute inset-0"></div>
-      <div class="fp-container relative text-center" style="padding-top:110px;padding-bottom:110px;">
-        <span class="inline-flex items-center gap-2 rounded-full border border-purple-500/30 bg-purple-500/15 px-4 py-1.5 text-xs font-semibold text-purple-300" style="margin-bottom:28px;">
-          <span class="h-1.5 w-1.5 rounded-full bg-purple-400"></span>
-          FlipPlay &middot; REST API + JWT + Creator Studio
-        </span>
-        <h1 class="mx-auto max-w-3xl text-4xl font-black tracking-tight text-white sm:text-6xl" style="line-height:1.12;">
-          Entertainment <span class="text-secondary">Without Limits</span>
-        </h1>
-        <p class="mx-auto max-w-2xl text-base text-muted sm:text-lg" style="margin-top:24px;line-height:1.7;">
-          Temukan dan kelola koleksi Anime, Manga, serta Drama terbaik secara real-time langsung dari REST API Laravel FlipPlay.
-        </p>
-        <div class="flex flex-wrap items-center justify-center gap-4" style="margin-top:36px;">
-          <a href="#katalog" class="rounded-full bg-white px-7 py-3.5 text-sm font-bold text-black transition hover:bg-zinc-200">
-            Jelajahi Katalog
-          </a>
-          <a href="login.html" class="rounded-full border border-white/20 bg-white/10 px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-white/20">
-            Masuk ke Akun
-          </a>
+      <img
+        src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1920&q=80"
+        alt="FlipPlay Digital Cinema & Reading Backdrop"
+        class="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-30"
+      >
+      <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-background via-background/90 to-background/50"></div>
+      <div class="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-background to-transparent"></div>
+      <div class="pointer-events-none absolute -top-32 right-10 h-96 w-96 rounded-full bg-primary/25 blur-3xl"></div>
+
+      <div class="relative mx-auto max-w-7xl px-5 py-20 sm:py-28 lg:px-8 lg:py-32">
+        <div class="max-w-3xl">
+          <span class="inline-flex items-center gap-2 rounded-full border border-purple-500/35 bg-purple-500/15 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-purple-200 backdrop-blur-sm">
+            <span class="h-2 w-2 rounded-full bg-secondary animate-pulse"></span>
+            Digital Entertainment Platform
+          </span>
+
+          <h1 class="mt-6 text-4xl font-black leading-[1.08] tracking-tight text-white sm:text-6xl lg:text-7xl">
+            Watch, Read, and Discover
+            <span class="block bg-gradient-to-r from-purple-400 via-pink-400 to-amber-300 bg-clip-text text-transparent">
+              Without Limits.
+            </span>
+          </h1>
+
+          <p class="mt-6 max-w-2xl text-base leading-relaxed text-zinc-300 sm:text-lg">
+            FlipPlay mengintegrasikan streaming <strong class="text-white">Anime</strong> &amp; <strong class="text-white">Drama</strong> dengan digital reading <strong class="text-white">Manga</strong> &amp; <strong class="text-white">Light Novel</strong> dalam satu ekosistem modern lengkap dengan koleksi pribadi dan Creator Studio.
+          </p>
+
+          <div class="mt-9 flex flex-wrap items-center gap-4">
+            <a
+              href="#catalog"
+              class="rounded-full bg-primary px-7 py-3.5 text-sm font-bold text-white shadow-xl shadow-purple-900/40 transition hover:bg-primary-dark"
+            >
+              Explore Now
+            </a>
+            <a
+              href="register.html"
+              id="hero-get-started-btn"
+              class="rounded-full border border-white/20 bg-white/10 px-7 py-3.5 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/20"
+            >
+              Get Started
+            </a>
+            <a
+              href="explore.html"
+              class="inline-flex items-center gap-2 rounded-full border border-purple-500/30 bg-purple-500/10 px-5 py-3.5 text-xs sm:text-sm font-semibold text-purple-200 transition hover:bg-purple-500/20"
+            >
+              <span>✦</span>
+              <span>Buka The Vibe Grid (Jikan API)</span>
+            </a>
+          </div>
+
+          <!-- Authenticated Quick Dashboard Bar -->
+          <div id="user-dashboard-bar" class="hidden mt-10 rounded-2xl border border-white/10 bg-surface/90 p-4 sm:p-5 backdrop-blur-md">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <p class="text-xs font-bold uppercase tracking-wider text-purple-300">Sesi Aktif FlipPlay</p>
+                <p id="welcome-user-text" class="mt-0.5 text-sm sm:text-base font-bold text-white"></p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <a href="collection.html" class="rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-xs font-bold text-white transition hover:bg-white/20">
+                  Koleksi Saya (<span id="my-collection-count">0</span>)
+                </a>
+                <a href="profile.html" class="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-white/15">
+                  Profil
+                </a>
+                <a href="creator.html" id="hero-creator-btn" class="hidden rounded-xl bg-secondary px-4 py-2 text-xs font-bold text-white transition hover:opacity-90">
+                  ✦ Creator Studio
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Katalog API Section -->
-    <section id="katalog" class="fp-container" style="padding-top:80px;padding-bottom:96px;">
-      <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between" style="margin-bottom:44px;">
-        <div>
-          <h2 class="text-3xl font-black tracking-tight text-white">Katalog <span class="text-secondary">FlipPlay</span></h2>
-          <p class="text-sm text-muted" style="margin-top:10px;">Data live dari REST API Laravel dengan filter pencarian, kategori, dan pagination.</p>
+    <!-- 3. Categories & Curated Content Section -->
+    <section id="categories" class="border-b border-white/10 px-5 py-20 lg:px-8">
+      <div class="mx-auto max-w-7xl">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-[0.2em] text-secondary">Curated Categories</p>
+            <h2 class="mt-2 text-3xl font-black tracking-tight text-white sm:text-4xl">
+              Jelajahi Kategori Hiburan <span class="text-purple-400">FlipPlay</span>
+            </h2>
+            <p class="mt-2 max-w-2xl text-sm text-zinc-400">
+              Pilih kategori favoritmu untuk melihat rekomendasi terbaik dari database FlipPlay atau saring langsung di katalog utama.
+            </p>
+          </div>
         </div>
 
-        <form id="filter-form" class="flex flex-wrap items-center gap-3">
-          <input
-            type="text"
-            id="search-input"
-            placeholder="Cari judul media..."
-            class="fp-input w-full sm:w-64 rounded-xl px-4 py-3 text-sm outline-none"
-          >
-          <select
-            id="tipe-select"
-            class="fp-input rounded-xl px-4 py-3 text-sm outline-none"
-          >
-            <option value="">Semua Tipe</option>
-            <option value="Anime">Anime</option>
-            <option value="Manga">Manga</option>
-            <option value="Drama">Drama</option>
-          </select>
-          <button type="submit" class="fp-btn-primary rounded-xl px-6 py-3 text-sm font-semibold transition cursor-pointer">
-            Cari
-          </button>
-          <button type="button" id="reset-btn" class="rounded-xl border border-white/15 bg-white/10 px-5 py-3 text-sm font-semibold text-zinc-200 transition hover:bg-white/20 cursor-pointer">
-            Reset
-          </button>
+        <!-- 4 Visual Category Pillars -->
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-14">
+          <article data-jump-tipe="Anime" class="jump-category-card group relative h-56 overflow-hidden rounded-2xl border border-white/10 bg-surface cursor-pointer transition hover:-translate-y-1 hover:border-purple-500/60">
+            <img src="https://images.unsplash.com/photo-1578632767115-351597cf2477?auto=format&fit=crop&w=700&q=80" alt="Trending Anime" class="absolute inset-0 h-full w-full object-cover opacity-55 transition duration-500 group-hover:scale-105">
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent"></div>
+            <div class="relative flex h-full flex-col justify-end p-5">
+              <span class="text-[11px] font-bold uppercase tracking-widest text-purple-300">Streaming</span>
+              <h3 class="mt-1 text-xl font-black text-white">Trending Anime</h3>
+              <p class="mt-1 text-xs text-zinc-300">Serial aksi, fantasi, dan petualangan pilihan.</p>
+            </div>
+          </article>
+
+          <article data-jump-tipe="Drama" class="jump-category-card group relative h-56 overflow-hidden rounded-2xl border border-white/10 bg-surface cursor-pointer transition hover:-translate-y-1 hover:border-pink-500/60">
+            <img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=700&q=80" alt="Popular Drama" class="absolute inset-0 h-full w-full object-cover opacity-55 transition duration-500 group-hover:scale-105">
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent"></div>
+            <div class="relative flex h-full flex-col justify-end p-5">
+              <span class="text-[11px] font-bold uppercase tracking-widest text-pink-300">Series</span>
+              <h3 class="mt-1 text-xl font-black text-white">Popular Drama</h3>
+              <p class="mt-1 text-xs text-zinc-300">Kisah emosional, romansa, dan misteri terbaik.</p>
+            </div>
+          </article>
+
+          <article data-jump-tipe="Manga" class="jump-category-card group relative h-56 overflow-hidden rounded-2xl border border-white/10 bg-surface cursor-pointer transition hover:-translate-y-1 hover:border-amber-500/60">
+            <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=700&q=80" alt="Manga Collection" class="absolute inset-0 h-full w-full object-cover opacity-55 transition duration-500 group-hover:scale-105">
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent"></div>
+            <div class="relative flex h-full flex-col justify-end p-5">
+              <span class="text-[11px] font-bold uppercase tracking-widest text-amber-300">Digital Reading</span>
+              <h3 class="mt-1 text-xl font-black text-white">Manga Collection</h3>
+              <p class="mt-1 text-xs text-zinc-300">Komik dan manga ikonik lintas generasi.</p>
+            </div>
+          </article>
+
+          <article data-jump-tipe="Light Novel" class="jump-category-card group relative h-56 overflow-hidden rounded-2xl border border-white/10 bg-surface cursor-pointer transition hover:-translate-y-1 hover:border-emerald-500/60">
+            <img src="https://images.unsplash.com/photo-1543002588-bfa74002ed7e?auto=format&fit=crop&w=700&q=80" alt="Light Novel" class="absolute inset-0 h-full w-full object-cover opacity-55 transition duration-500 group-hover:scale-105">
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent"></div>
+            <div class="relative flex h-full flex-col justify-end p-5">
+              <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-300">Literature</span>
+              <h3 class="mt-1 text-xl font-black text-white">Light Novel</h3>
+              <p class="mt-1 text-xs text-zinc-300">Novel ringan imajinatif dengan world-building mendalam.</p>
+            </div>
+          </article>
+        </div>
+
+        <!-- Curated Shelves Switcher (Recommended, Trending Anime, Popular Drama, Manga, Light Novel) -->
+        <div class="rounded-3xl border border-white/10 bg-surface/60 p-6 sm:p-8">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/10 pb-5 mb-6">
+            <div>
+              <h3 id="shelf-heading" class="text-xl font-black text-white">Recommended For You</h3>
+              <p id="shelf-subtitle" class="text-xs text-zinc-400 mt-0.5">Pilihan media dengan rating tertinggi langsung dari database FlipPlay.</p>
+            </div>
+            <div id="shelf-tabs" class="flex flex-wrap gap-2" role="tablist" aria-label="Rak Kategori Pilihan">
+              <button type="button" data-shelf="recommended" class="shelf-tab-btn rounded-full border border-primary bg-primary px-4 py-1.5 text-xs font-bold text-white transition cursor-pointer">
+                Recommended For You
+              </button>
+              <button type="button" data-shelf="Anime" class="shelf-tab-btn rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-semibold text-zinc-300 transition hover:bg-white/10 cursor-pointer">
+                Trending Anime
+              </button>
+              <button type="button" data-shelf="Drama" class="shelf-tab-btn rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-semibold text-zinc-300 transition hover:bg-white/10 cursor-pointer">
+                Popular Drama
+              </button>
+              <button type="button" data-shelf="Manga" class="shelf-tab-btn rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-semibold text-zinc-300 transition hover:bg-white/10 cursor-pointer">
+                Manga Collection
+              </button>
+              <button type="button" data-shelf="Light Novel" class="shelf-tab-btn rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-semibold text-zinc-300 transition hover:bg-white/10 cursor-pointer">
+                Light Novel
+              </button>
+            </div>
+          </div>
+
+          <div id="shelf-grid" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Full Live FlipPlay Media Catalog (Laravel REST API) -->
+    <section id="catalog" class="border-b border-white/10 px-5 py-20 lg:px-8">
+      <div class="mx-auto max-w-7xl">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              Live Laravel REST API Catalog
+            </span>
+            <h2 class="mt-3 text-3xl font-black tracking-tight text-white sm:text-4xl">
+              Explore <span class="text-secondary">Katalog Utama</span>
+            </h2>
+            <p class="mt-2 text-sm text-zinc-400">
+              Cari judul, filter berdasarkan tipe media &amp; genre, lihat detail lengkap, atau tambahkan ke koleksi pribadimu.
+            </p>
+          </div>
+
+          <p id="catalog-meta-info" class="text-xs font-semibold text-zinc-400"></p>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <form id="catalog-filter-form" class="mb-10 rounded-2xl border border-white/10 bg-surface p-4 sm:p-5">
+          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-12">
+            <div class="lg:col-span-5 relative">
+              <input
+                type="text"
+                id="catalog-search"
+                placeholder="Cari judul Anime, Drama, Manga, atau Light Novel..."
+                class="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-primary"
+              >
+            </div>
+
+            <div class="lg:col-span-3">
+              <select
+                id="catalog-tipe"
+                aria-label="Filter Tipe Media"
+                class="w-full rounded-xl border border-white/15 bg-zinc-950 px-4 py-3 text-sm text-white outline-none transition focus:border-primary"
+              >
+                <option value="">Semua Tipe Media</option>
+                <option value="Anime">Anime</option>
+                <option value="Drama">Drama</option>
+                <option value="Manga">Manga</option>
+                <option value="Light Novel">Light Novel</option>
+              </select>
+            </div>
+
+            <div class="lg:col-span-2">
+              <select
+                id="catalog-genre"
+                aria-label="Filter Genre"
+                class="w-full rounded-xl border border-white/15 bg-zinc-950 px-4 py-3 text-sm text-white outline-none transition focus:border-primary"
+              >
+                <option value="">Semua Genre</option>
+                <option value="Action">Action</option>
+                <option value="Adventure">Adventure</option>
+                <option value="Fantasy">Fantasy</option>
+                <option value="Drama">Drama</option>
+                <option value="Romance">Romance</option>
+                <option value="Comedy">Comedy</option>
+                <option value="Mystery">Mystery</option>
+                <option value="Sci-Fi">Sci-Fi</option>
+              </select>
+            </div>
+
+            <div class="lg:col-span-2 flex gap-2">
+              <button type="submit" class="flex-1 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white transition hover:bg-primary-dark cursor-pointer">
+                Filter
+              </button>
+              <button type="button" id="catalog-reset-btn" class="rounded-xl border border-white/15 bg-white/5 px-3.5 py-3 text-xs font-semibold text-zinc-300 transition hover:bg-white/10 hover:text-white cursor-pointer">
+                Reset
+              </button>
+            </div>
+          </div>
         </form>
+
+        <!-- Error State -->
+        <div id="catalog-error" class="hidden rounded-3xl border border-rose-500/30 bg-rose-500/10 p-8 text-center my-6" role="alert">
+          <p class="text-base font-bold text-white">Gagal Memuat Katalog API</p>
+          <p id="catalog-error-msg" class="mt-1.5 text-sm text-rose-300"></p>
+          <button type="button" id="catalog-retry-btn" class="mt-5 rounded-full bg-rose-600 px-6 py-2.5 text-xs font-bold text-white transition hover:bg-rose-500 cursor-pointer">
+            Coba Muat Ulang
+          </button>
+        </div>
+
+        <!-- Empty State -->
+        <div id="catalog-empty" class="hidden rounded-3xl border border-white/10 bg-surface/50 p-12 text-center my-6">
+          <p class="text-lg font-bold text-white">Tidak Ada Media Ditemukan</p>
+          <p class="mt-1.5 text-sm text-zinc-400">Coba ubah kata kunci pencarian, tipe media, atau filter genre di atas.</p>
+        </div>
+
+        <!-- Media Cards Grid -->
+        <div id="catalog-grid" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"></div>
+
+        <!-- Pagination -->
+        <nav id="catalog-pagination" class="mt-12 flex flex-wrap items-center justify-center gap-3" aria-label="Navigasi Halaman Katalog"></nav>
       </div>
-
-      <!-- Alert & Loading -->
-      <div id="alert-box" class="hidden rounded-xl border border-red-500/40 bg-red-500/15 px-5 py-4 text-sm text-red-300" style="margin-bottom:28px;"></div>
-      <div id="status-message" class="text-center text-sm text-muted" style="padding:56px 0;">Memuat data katalog...</div>
-
-      <!-- Media Grid -->
-      <div id="media-grid" class="fp-grid"></div>
-
-      <!-- Pagination -->
-      <div id="pagination" class="flex items-center justify-center gap-4" style="margin-top:48px;"></div>
     </section>
 
-    <!-- Features Section -->
-    <section id="features" class="border-t border-white/10 bg-surface">
-      <div class="fp-container" style="padding-top:80px;padding-bottom:80px;">
-        <div class="fp-features-grid">
-          <div class="fp-card rounded-2xl" style="padding:28px;">
-            <h3 class="text-lg font-bold text-white">Autentikasi JWT</h3>
-            <p class="text-sm text-muted" style="margin-top:10px;line-height:1.65;">Register, login, dan proteksi sesi dengan token Bearer serta auto-redirect saat sesi berakhir (401).</p>
-          </div>
-          <div class="fp-card rounded-2xl" style="padding:28px;">
-            <h3 class="text-lg font-bold text-white">Role-Based Access</h3>
-            <p class="text-sm text-muted" style="margin-top:10px;line-height:1.65;">Akses Creator Studio dilindungi middleware role:creator di backend serta route guard di frontend.</p>
-          </div>
-          <div class="fp-card rounded-2xl" style="padding:28px;">
-            <h3 class="text-lg font-bold text-white">Upload Cover & API</h3>
-            <p class="text-sm text-muted" style="margin-top:10px;line-height:1.65;">Upload thumbnail menggunakan FormData langsung ke storage publik Laravel dengan tampilan real-time.</p>
+    <!-- 5. About FlipPlay Section -->
+    <section id="about" class="border-b border-white/10 bg-surface/50 px-5 py-20 lg:px-8">
+      <div class="mx-auto max-w-7xl">
+        <div class="mx-auto max-w-2xl text-center">
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-secondary">About FlipPlay</p>
+          <h2 class="mt-2 text-3xl font-black tracking-tight text-white sm:text-4xl">
+            Satu Platform untuk Menonton, Membaca &amp; Berkarya
+          </h2>
+          <p class="mt-4 text-sm sm:text-base leading-relaxed text-zinc-400">
+            Dibangun dengan arsitektur full-stack modern yang menghubungkan REST API Laravel 12, autentikasi JWT, Role-Based Access Control, dan antarmuka responsif Tailwind CSS v4.
+          </p>
+        </div>
+
+        <div class="mt-14 grid gap-6 md:grid-cols-3">
+          <article class="rounded-2xl border border-white/10 bg-surface p-7 transition hover:border-purple-500/40">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-500/15 text-lg font-bold text-purple-300">▶</div>
+            <h3 class="mt-5 text-lg font-bold text-white">Watch &amp; Digital Reading</h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-zinc-400">
+              Eksplorasi katalog Anime, Drama, Manga, dan Light Novel lengkap dengan metadata studio, penulis, rating, dan sinopsis.
+            </p>
+          </article>
+
+          <article class="rounded-2xl border border-white/10 bg-surface p-7 transition hover:border-pink-500/40">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-pink-500/15 text-lg font-bold text-pink-300">★</div>
+            <h3 class="mt-5 text-lg font-bold text-white">Personal Media Collection</h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-zinc-400">
+              Simpan tontonan dan bacaan ke koleksi pribadi dengan pelacakan status (Sedang Ditonton, Sedang Dibaca, Selesai) serta catatan personal.
+            </p>
+          </article>
+
+          <article class="rounded-2xl border border-white/10 bg-surface p-7 transition hover:border-amber-500/40">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/15 text-lg font-bold text-amber-300">✦</div>
+            <h3 class="mt-5 text-lg font-bold text-white">Creator Studio &amp; Vibe Grid</h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-zinc-400">
+              Kreator terverifikasi dapat mengelola katalog dan mengunggah cover secara langsung, dilengkapi fitur penemuan anime global via Jikan API.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Contact Form Section (Modul 1.D) -->
+    <section id="contact" class="px-5 py-20 lg:px-8">
+      <div class="mx-auto grid max-w-7xl gap-12 lg:grid-cols-2 lg:items-start">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-[0.2em] text-secondary">Contact Us</p>
+          <h2 class="mt-2 text-3xl font-black tracking-tight text-white sm:text-4xl">
+            Hubungi Tim FlipPlay
+          </h2>
+          <p class="mt-4 max-w-lg text-sm sm:text-base leading-relaxed text-zinc-400">
+            Punya masukan terkait katalog media, pengajuan akun Creator Studio, atau pelaporan kendala teknis? Isi formulir berikut untuk memvalidasi dan menyiapkan draf pesan Anda.
+          </p>
+
+          <div class="mt-8 space-y-4 rounded-2xl border border-white/10 bg-surface/70 p-6 text-sm text-zinc-300">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-zinc-500">Email Dukungan</p>
+              <p class="mt-0.5 font-semibold text-white">support@flipplay.id</p>
+            </div>
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-zinc-500">Jam Operasional</p>
+              <p class="mt-0.5">Senin – Jumat, 09.00 – 17.00 WIB</p>
+            </div>
           </div>
         </div>
+
+        <form id="contact-form" novalidate class="rounded-3xl border border-white/10 bg-surface p-6 sm:p-8 shadow-xl">
+          <div id="contact-feedback" class="hidden mb-5 rounded-2xl border p-4 text-sm"></div>
+
+          <div class="space-y-4">
+            <div>
+              <label for="contact-name" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-300">Nama *</label>
+              <input
+                type="text"
+                id="contact-name"
+                name="name"
+                placeholder="Nama lengkap Anda"
+                class="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-primary"
+              >
+              <p id="error-contact-name" class="hidden mt-1.5 text-xs font-medium text-rose-400"></p>
+            </div>
+
+            <div>
+              <label for="contact-email" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-300">Email *</label>
+              <input
+                type="email"
+                id="contact-email"
+                name="email"
+                placeholder="nama@email.com"
+                class="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-primary"
+              >
+              <p id="error-contact-email" class="hidden mt-1.5 text-xs font-medium text-rose-400"></p>
+            </div>
+
+            <div>
+              <label for="contact-subject" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-300">Subjek *</label>
+              <input
+                type="text"
+                id="contact-subject"
+                name="subject"
+                placeholder="Contoh: Permintaan Katalog / Pengajuan Creator"
+                class="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-primary"
+              >
+              <p id="error-contact-subject" class="hidden mt-1.5 text-xs font-medium text-rose-400"></p>
+            </div>
+
+            <div>
+              <label for="contact-message" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-300">Pesan *</label>
+              <textarea
+                id="contact-message"
+                name="message"
+                rows="4"
+                placeholder="Tuliskan pesan atau pertanyaan Anda secara jelas (minimal 10 karakter)..."
+                class="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-primary"
+              ></textarea>
+              <p id="error-contact-message" class="hidden mt-1.5 text-xs font-medium text-rose-400"></p>
+            </div>
+
+            <button
+              type="submit"
+              id="contact-submit-btn"
+              class="w-full rounded-xl bg-primary px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-purple-900/40 transition hover:bg-primary-dark cursor-pointer"
+            >
+              Validasi &amp; Siapkan Pesan
+            </button>
+          </div>
+        </form>
       </div>
     </section>
   </main>
 
-  <footer class="border-t border-white/10 text-center text-xs text-muted" style="padding:36px 24px;">
-    &copy; 2026 FlipPlay &middot; Praktikum Pemrograman Web UMM
-  </footer>
+  <!-- 7. Semantic Footer -->
+  <footer id="app-footer"></footer>
 
-  <script src="config.js"></script>
-  <script src="api.js"></script>
-  <script>
-    function getTipeBadgeClass(tipe) {
-      if (tipe === 'Anime') return 'fp-badge-tipe fp-badge-anime';
-      if (tipe === 'Manga') return 'fp-badge-tipe fp-badge-manga';
-      if (tipe === 'Drama') return 'fp-badge-tipe fp-badge-drama';
-      return 'fp-badge-tipe';
-    }
-
-    async function loadCatalog(page = 1) {
-      const gridEl = document.querySelector('#media-grid');
-      const statusEl = document.querySelector('#status-message');
-      const paginationEl = document.querySelector('#pagination');
-      const alertBox = document.querySelector('#alert-box');
-
-      const search = document.querySelector('#search-input').value.trim();
-      const tipe = document.querySelector('#tipe-select').value;
-
-      const params = new URLSearchParams({ page });
-      if (search) params.set('search', search);
-      if (tipe) params.set('tipe', tipe);
-
-      alertBox.classList.add('hidden');
-      statusEl.textContent = 'Memuat data katalog...';
-      gridEl.innerHTML = '';
-      paginationEl.innerHTML = '';
-
-      try {
-        const result = await apiFetch(`/media?${params.toString()}`, { skipAuthRedirect: true });
-        const items = result.data || [];
-
-        if (items.length === 0) {
-          statusEl.textContent = 'Belum ada media yang cocok dengan pencarian.';
-          return;
-        }
-
-        statusEl.textContent = '';
-        gridEl.innerHTML = items.map((item) => {
-          const coverHtml = item.file_url
-            ? `<img src="${escapeHtml(item.file_url)}" alt="${escapeHtml(item.judul)}" style="height:210px;width:100%;object-fit:cover;display:block;">`
-            : `<div style="height:210px;width:100%;background:#27272a;color:#a1a1aa;display:flex;align-items:center;justify-content:center;font-size:12px;">Tidak ada cover</div>`;
-
-          const detail = item.tipe === 'Manga'
-            ? `${item.chapter ?? '-'} Ch`
-            : `${item.episode ?? '-'} Eps`;
-
-          return `
-            <article class="fp-card flex flex-col overflow-hidden rounded-2xl transition">
-              <div style="position:relative;overflow:hidden;">
-                ${coverHtml}
-                <span class="${getTipeBadgeClass(item.tipe)}" style="position:absolute;top:12px;left:12px;border-radius:9999px;padding:3px 10px;font-size:11px;font-weight:700;text-transform:uppercase;backdrop-filter:blur(6px);">
-                  ${escapeHtml(item.tipe)}
-                </span>
-                <span class="fp-badge-rating" style="position:absolute;top:12px;right:12px;border-radius:9999px;padding:3px 10px;font-size:11px;font-weight:700;backdrop-filter:blur(6px);">
-                  &#9733; ${item.rating ?? 0}
-                </span>
-              </div>
-              <div class="flex flex-1 flex-col gap-2 p-5">
-                <h3 class="text-base font-bold text-white">${escapeHtml(item.judul)}</h3>
-                <p class="text-xs text-muted">Tahun ${item.tahun} &middot; ${escapeHtml(detail)} &middot; ${escapeHtml(item.genre || '-')}</p>
-                <p class="line-clamp-2 text-xs text-zinc-300">${escapeHtml(item.deskripsi || '-')}</p>
-              </div>
-              <div class="flex items-center justify-between border-t border-white/10 px-5 py-3">
-                <span style="color:#34d399;font-size:12px;font-weight:600;">${escapeHtml(item.status || '-')}</span>
-                ${item.file_url
-                  ? `<a href="${escapeHtml(item.file_url)}" target="_blank" rel="noopener" class="rounded-lg border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-white transition hover:bg-white/20">Lihat File</a>`
-                  : `<span class="text-xs text-muted">No file</span>`}
-              </div>
-            </article>
-          `;
-        }).join('');
-
-        renderPagination(result.meta);
-      } catch (error) {
-        statusEl.textContent = '';
-        alertBox.classList.remove('hidden');
-        alertBox.textContent = `Gagal memuat katalog: ${error.message}`;
-      }
-    }
-
-    function renderPagination(meta) {
-      const paginationEl = document.querySelector('#pagination');
-      paginationEl.innerHTML = '';
-      if (!meta || meta.last_page <= 1) return;
-
-      if (meta.current_page > 1) {
-        const prevBtn = document.createElement('button');
-        prevBtn.className = 'rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20 cursor-pointer';
-        prevBtn.textContent = 'Sebelumnya';
-        prevBtn.onclick = () => loadCatalog(meta.current_page - 1);
-        paginationEl.appendChild(prevBtn);
-      }
-
-      const info = document.createElement('span');
-      info.className = 'text-xs text-muted';
-      info.textContent = `Halaman ${meta.current_page} dari ${meta.last_page}`;
-      paginationEl.appendChild(info);
-
-      if (meta.current_page < meta.last_page) {
-        const nextBtn = document.createElement('button');
-        nextBtn.className = 'rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20 cursor-pointer';
-        nextBtn.textContent = 'Berikutnya';
-        nextBtn.onclick = () => loadCatalog(meta.current_page + 1);
-        paginationEl.appendChild(nextBtn);
-      }
-    }
-
-    function syncMobileNavigation() {
-      const token = getToken();
-      const role = getUserRole();
-      const name = getUserName();
-      const mCreator = document.querySelector('#mobile-creator-menu');
-      const mUserInfo = document.querySelector('#mobile-user-info');
-      const mLogin = document.querySelector('#mobile-login-menu');
-      const mRegister = document.querySelector('#mobile-register-menu');
-      const mLogout = document.querySelector('#mobile-logout-btn');
-
-      if (mCreator) {
-        mCreator.classList.toggle('hidden', !(token && role === 'creator'));
-      }
-      if (token) {
-        mLogin.classList.add('hidden');
-        mRegister.classList.add('hidden');
-        mLogout.classList.remove('hidden');
-        mLogout.onclick = logoutUser;
-        mUserInfo.classList.remove('hidden');
-        mUserInfo.textContent = `${name || 'User'} (${role || 'user'})`;
-      } else {
-        mLogin.classList.remove('hidden');
-        mRegister.classList.remove('hidden');
-        mLogout.classList.add('hidden');
-        mUserInfo.classList.add('hidden');
-      }
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      renderNavigation();
-      syncMobileNavigation();
-      loadCatalog(1);
-
-      const burgerBtn = document.querySelector('#mobile-burger-btn');
-      const mobileMenu = document.querySelector('#mobile-menu');
-      if (burgerBtn && mobileMenu) {
-        burgerBtn.addEventListener('click', () => {
-          const isOpen = !mobileMenu.classList.contains('hidden');
-          mobileMenu.classList.toggle('hidden');
-          burgerBtn.setAttribute('aria-expanded', String(!isOpen));
-          burgerBtn.innerHTML = isOpen ? '&#9776;' : '&#10005;';
-        });
-
-        mobileMenu.querySelectorAll('.mobile-nav-link').forEach((link) => {
-          link.addEventListener('click', () => {
-            mobileMenu.classList.add('hidden');
-            burgerBtn.setAttribute('aria-expanded', 'false');
-            burgerBtn.innerHTML = '&#9776;';
-          });
-        });
-      }
-
-      document.querySelector('#filter-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        loadCatalog(1);
-      });
-
-      document.querySelector('#reset-btn').addEventListener('click', () => {
-        document.querySelector('#search-input').value = '';
-        document.querySelector('#tipe-select').value = '';
-        loadCatalog(1);
-      });
-    });
-  </script>
+  <script src="./config.js"></script>
+  <script type="module" src="./js/home.js"></script>
 </body>
-
 </html>

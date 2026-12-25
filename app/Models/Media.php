@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
@@ -17,6 +18,7 @@ class Media extends Model
      * Properti fillable untuk mass assignment
      */
     protected $fillable = [
+        'user_id',
         'judul',
         'tipe',
         'genre',
@@ -46,6 +48,14 @@ class Media extends Model
     }
 
     /**
+     * Relasi belongsTo ke User (Creator pembuat konten media)
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
      * Relasi many-to-many ke User (koleksi pengguna)
      */
     public function users(): BelongsToMany
@@ -67,12 +77,23 @@ class Media extends Model
     }
 
     /**
-     * Query Scope untuk filter berdasarkan tipe (Anime, Manga, Drama)
+     * Query Scope untuk filter berdasarkan tipe (Anime, Manga, Drama, Light Novel)
      */
     public function scopeTipe($query, ?string $tipe)
     {
         if (!empty($tipe)) {
             return $query->where('tipe', $tipe);
+        }
+        return $query;
+    }
+
+    /**
+     * Query Scope untuk filter berdasarkan genre
+     */
+    public function scopeGenre($query, ?string $genre)
+    {
+        if (!empty($genre)) {
+            return $query->where('genre', 'like', "%{$genre}%");
         }
         return $query;
     }
@@ -87,6 +108,7 @@ class Media extends Model
                 $detail = match ($this->tipe) {
                     'Anime' => "{$this->episode} Episode | Studio: {$this->studio}",
                     'Manga' => "{$this->chapter} Chapter | Penulis: {$this->penulis}",
+                    'Light Novel' => "{$this->chapter} Volume/Chapter | Penulis: {$this->penulis}",
                     'Drama' => "{$this->episode} Episode | Network: {$this->network}",
                     default => "Tahun {$this->tahun}",
                 };

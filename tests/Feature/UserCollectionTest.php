@@ -126,4 +126,34 @@ class UserCollectionTest extends TestCase
         $response->assertStatus(404)
             ->assertJson(['message' => 'Media tidak ditemukan di dalam koleksi pengguna']);
     }
+
+    public function test_user_cannot_modify_other_users_collection_and_can_use_me_collection_routes(): void
+    {
+        $otherUser = User::where('role', 'user')->where('id', '!=', $this->user->id)->first();
+        $media = Media::where('judul', 'Berserk')->first();
+
+        // Mencoba memodifikasi koleksi user lain -> 403 Forbidden
+        $this->withToken($this->token)->postJson("/api/users/{$otherUser->id}/collection", [
+            'media_id' => $media->id,
+            'status' => 'Sedang Dibaca',
+        ])->assertStatus(403);
+
+        // Shortcut /api/me/collection untuk user aktif -> 201 Created, 200 OK
+        $this->withToken($this->token)->postJson('/api/me/collection', [
+            'media_id' => $media->id,
+            'status' => 'Sedang Dibaca',
+            'catatan' => 'Arc Golden Age',
+        ])->assertStatus(201);
+
+        $this->withToken($this->token)->getJson('/api/me/collection')
+            ->assertStatus(200);
+
+        $this->withToken($this->token)->patchJson("/api/me/collection/{$media->id}", [
+            'status' => 'Selesai Dibaca',
+            'catatan' => '',
+        ])->assertStatus(200);
+
+        $this->withToken($this->token)->deleteJson("/api/me/collection/{$media->id}")
+            ->assertStatus(200);
+    }
 }

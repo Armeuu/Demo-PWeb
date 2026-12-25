@@ -6,6 +6,7 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
@@ -76,5 +77,13 @@ class User extends Authenticatable implements JWTSubject
         return $this->belongsToMany(Media::class, 'media_user')
             ->withPivot('status', 'catatan')
             ->withTimestamps();
+    }
+
+    /**
+     * Relasi one-to-many ke Media yang dibuat oleh Creator
+     */
+    public function createdMedia(): HasMany
+    {
+        return $this->hasMany(Media::class, 'user_id');
     }
 }

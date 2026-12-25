@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detail Media — FlipPlay</title>
+  <link rel="stylesheet" href="./output.css">
+</head>
+<body class="min-h-screen flex flex-col bg-background text-text antialiased">
+
+  <header id="app-navbar"></header>
+
+  <main class="flex-1 px-5 py-12 lg:px-8">
+    <div class="mx-auto max-w-6xl">
+      <div class="mb-6 flex items-center justify-between gap-4">
+        <a href="index.html#catalog" class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold text-zinc-200 transition hover:bg-white/10 hover:text-white">
+          <span>←</span>
+          <span>Kembali ke Katalog</span>
+        </a>
+        <a href="creator.html" id="detail-edit-creator-btn" class="hidden rounded-full border border-purple-500/40 bg-purple-500/20 px-4 py-2 text-xs font-bold text-purple-200 transition hover:bg-purple-500/30">
+          ✦ Edit di Creator Studio
+        </a>
+      </div>
+
+      <!-- Loading Skeleton -->
+      <section id="detail-loading" class="animate-pulse rounded-3xl border border-white/10 bg-surface p-6 sm:p-10">
+        <div class="grid gap-8 md:grid-cols-12">
+          <div class="md:col-span-4 aspect-[3/4] rounded-2xl bg-white/5"></div>
+          <div class="md:col-span-8 space-y-4">
+            <div class="h-6 w-32 rounded-full bg-white/10"></div>
+            <div class="h-10 w-3/4 rounded-xl bg-white/10"></div>
+            <div class="h-4 w-1/2 rounded bg-white/5"></div>
+            <div class="h-28 w-full rounded-2xl bg-white/5 mt-6"></div>
+            <div class="h-40 w-full rounded-2xl bg-white/5 mt-6"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Error / 404 State -->
+      <section id="detail-error" class="hidden rounded-3xl border border-rose-500/35 bg-rose-500/10 p-12 text-center">
+        <h1 class="text-2xl font-black text-white">Media Tidak Ditemukan</h1>
+        <p id="detail-error-msg" class="mt-2 text-sm text-rose-200"></p>
+        <a href="index.html#catalog" class="mt-6 inline-block rounded-full bg-primary px-6 py-3 text-xs font-bold text-white transition hover:bg-primary-dark">
+          Jelajahi Katalog FlipPlay
+        </a>
+      </section>
+
+      <!-- Media Detail Content -->
+      <article id="detail-content" class="hidden rounded-3xl border border-white/10 bg-surface/95 p-6 sm:p-10 shadow-2xl">
+        <div class="grid gap-8 lg:gap-10 md:grid-cols-12">
+          <!-- Cover Column -->
+          <div class="md:col-span-4">
+            <div id="detail-cover-wrap" class="overflow-hidden rounded-2xl border border-white/10 shadow-xl"></div>
+            <div id="detail-file-link-wrap" class="mt-3 text-center"></div>
+          </div>
+
+          <!-- Info & Collection Panel Column -->
+          <div class="md:col-span-8 flex flex-col justify-between space-y-8">
+            <div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span id="detail-tipe-badge" class="rounded-full border px-3.5 py-1 text-xs font-bold uppercase"></span>
+                <span id="detail-rating-badge" class="rounded-full border border-amber-500/40 bg-amber-500/15 px-3.5 py-1 text-xs font-bold text-amber-300"></span>
+                <span id="detail-status-badge" class="rounded-full border border-emerald-500/35 bg-emerald-500/15 px-3.5 py-1 text-xs font-bold text-emerald-300"></span>
+              </div>
+
+              <h1 id="detail-title" class="mt-4 text-3xl sm:text-4xl font-black tracking-tight text-white"></h1>
+              <p id="detail-info-singkat" class="mt-2 text-xs sm:text-sm font-medium text-zinc-400"></p>
+
+              <!-- Genre Tags -->
+              <div id="detail-genres" class="mt-4 flex flex-wrap gap-2"></div>
+
+              <!-- Metadata Grid -->
+              <dl class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-2xl border border-white/10 bg-black/35 p-4 text-xs">
+                <div>
+                  <dt class="text-zinc-500 uppercase font-bold tracking-wider text-[10px]">Tahun Rilis</dt>
+                  <dd id="detail-tahun" class="mt-1 font-bold text-white text-sm">-</dd>
+                </div>
+                <div>
+                  <dt class="text-zinc-500 uppercase font-bold tracking-wider text-[10px]">Durasi / Volume</dt>
+                  <dd id="detail-durasi" class="mt-1 font-bold text-white text-sm">-</dd>
+                </div>
+                <div>
+                  <dt class="text-zinc-500 uppercase font-bold tracking-wider text-[10px]">Studio / Penulis / Network</dt>
+                  <dd id="detail-produksi" class="mt-1 font-bold text-white text-sm truncate">-</dd>
+                </div>
+                <div>
+                  <dt class="text-zinc-500 uppercase font-bold tracking-wider text-[10px]">Kolektor Pengguna</dt>
+                  <dd id="detail-collectors" class="mt-1 font-bold text-purple-300 text-sm">0 Pengguna</dd>
+                </div>
+              </dl>
+
+              <!-- Synopsis -->
+              <div class="mt-6">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Sinopsis &amp; Deskripsi</h2>
+                <p id="detail-deskripsi" class="mt-2 text-sm sm:text-base leading-relaxed text-zinc-200 whitespace-pre-line"></p>
+              </div>
+
+              <p id="detail-creator-meta" class="mt-4 text-xs text-zinc-500"></p>
+            </div>
+
+            <!-- Personal Collection Management Box -->
+            <section class="rounded-2xl border border-purple-500/30 bg-purple-500/10 p-5 sm:p-6">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div>
+                  <h2 class="text-base font-bold text-white">Koleksi Pribadi Saya</h2>
+                  <p id="collection-box-subtitle" class="text-xs text-zinc-300">Simpan dan catat progres menonton atau membaca media ini.</p>
+                </div>
+                <span id="collection-saved-pill" class="hidden self-start sm:self-auto rounded-full border border-emerald-500/40 bg-emerald-500/20 px-3 py-1 text-xs font-bold text-emerald-200">
+                  ✓ Tersimpan di Koleksi
+                </span>
+              </div>
+
+              <!-- Shown to Guest -->
+              <div id="guest-collection-cta" class="hidden">
+                <button
+                  type="button"
+                  id="guest-login-collect-btn"
+                  class="rounded-xl bg-primary px-5 py-3 text-xs sm:text-sm font-bold text-white transition hover:bg-primary-dark cursor-pointer"
+                >
+                  Login untuk Menyimpan ke Koleksi Pribadi
+                </button>
+              </div>
+
+              <!-- Shown to Authenticated User -->
+              <form id="collection-action-form" class="hidden space-y-4">
+                <div class="grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label for="col-status" class="mb-1 block text-xs font-bold uppercase tracking-wider text-zinc-300">Status Progres</label>
+                    <select
+                      id="col-status"
+                      name="status"
+                      class="w-full rounded-xl border border-white/15 bg-zinc-950 px-3.5 py-2.5 text-sm text-white outline-none focus:border-primary"
+                    >
+                      <option value="Sedang Ditonton">Sedang Ditonton</option>
+                      <option value="Sedang Dibaca">Sedang Dibaca</option>
+                      <option value="Plan to Watch">Plan to Watch / Read</option>
+                      <option value="Selesai Ditonton">Selesai Ditonton</option>
+                      <option value="Selesai Dibaca">Selesai Dibaca</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label for="col-catatan" class="mb-1 block text-xs font-bold uppercase tracking-wider text-zinc-300">Catatan Pribadi</label>
+                    <input
+                      type="text"
+                      id="col-catatan"
+                      name="catatan"
+                      maxlength="500"
+                      placeholder="Contoh: Sampai episode 12 / Arc favorit"
+                      class="w-full rounded-xl border border-white/15 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-primary"
+                    >
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                  <button
+                    type="submit"
+                    id="col-save-btn"
+                    class="rounded-xl bg-primary px-5 py-2.5 text-xs sm:text-sm font-bold text-white transition hover:bg-primary-dark cursor-pointer"
+                  >
+                    + Simpan ke Koleksi Saya
+                  </button>
+                  <button
+                    type="button"
+                    id="col-remove-btn"
+                    class="hidden rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-2.5 text-xs sm:text-sm font-bold text-rose-200 transition hover:bg-rose-600 hover:text-white cursor-pointer"
+                  >
+                    Hapus dari Koleksi
+                  </button>
+                </div>
+              </form>
+            </section>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <footer id="app-footer"></footer>
+
+  <script src="./config.js"></script>
+  <script type="module" src="./js/detail.js"></script>
+</body>
+</html>

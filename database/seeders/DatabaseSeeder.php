@@ -40,8 +40,9 @@ class DatabaseSeeder extends Seeder
         $creator->role = 'creator';
         $creator->save();
 
-        // 2. Data Media (dari FlipPlay Modul 3)
+        // 2. Data Media (dari FlipPlay Modul 3–6, terhubung ke Creator)
         $aot = Media::create([
+            'user_id' => $creator->id,
             'judul' => 'Attack on Titan',
             'tipe' => 'Anime',
             'genre' => 'Action, Mystery',
@@ -54,6 +55,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $frieren = Media::create([
+            'user_id' => $creator->id,
             'judul' => "Frieren: Beyond Journey's End",
             'tipe' => 'Anime',
             'genre' => 'Adventure, Fantasy',
@@ -66,6 +68,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $onePiece = Media::create([
+            'user_id' => $creator->id,
             'judul' => 'One Piece',
             'tipe' => 'Manga',
             'genre' => 'Action, Adventure',
@@ -78,6 +81,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $berserk = Media::create([
+            'user_id' => $creator->id,
             'judul' => 'Berserk',
             'tipe' => 'Manga',
             'genre' => 'Dark Fantasy',
@@ -90,6 +94,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $cloy = Media::create([
+            'user_id' => $creator->id,
             'judul' => 'Crash Landing on You',
             'tipe' => 'Drama',
             'genre' => 'Romance, Comedy',
@@ -99,6 +104,19 @@ class DatabaseSeeder extends Seeder
             'episode' => 16,
             'network' => 'tvN',
             'deskripsi' => 'Kisah cinta antara pewaris konglomerat Korea Selatan dan kapten tentara Korea Utara.',
+        ]);
+
+        $eightySix = Media::create([
+            'user_id' => $creator->id,
+            'judul' => '86 - Eighty-Six',
+            'tipe' => 'Light Novel',
+            'genre' => 'Sci-Fi, Military, Drama',
+            'rating' => 9.0,
+            'tahun' => 2017,
+            'status' => 'Publishing',
+            'chapter' => 13,
+            'penulis' => 'Asato Asato',
+            'deskripsi' => 'Perjuangan skuadron Spearhead di medan perang tanpa awak Republik San Magnolia.',
         ]);
 
         // 3. Menambahkan Koleksi Awal ke User 1 (Watchlist)

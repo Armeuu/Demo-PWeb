@@ -14,22 +14,50 @@ class MediaController extends Controller
 {
     /**
      * Display a listing of the resource.
-     * Mendukung query filter search (?search=) dan tipe (?tipe=), serta pagination.
+     * Mendukung query filter search (?search=), tipe (?tipe=), genre (?genre=), serta pagination.
      */
     public function index(Request $request): AnonymousResourceCollection
     {
         $keyword = $request->query('search') ?? $request->query('judul');
         $tipe = $request->query('tipe');
-        $perPage = (int) $request->query('per_page', 10);
+        $genre = $request->query('genre');
+        $perPage = min(max((int) $request->query('per_page', 12), 1), 100);
 
         $media = Media::query()
             ->search($keyword)
             ->tipe($tipe)
-            ->with('users')
+            ->genre($genre)
+            ->with(['users', 'creator'])
             ->latest()
             ->paginate($perPage);
 
         return MediaResource::collection($media);
+    }
+
+    /**
+     * Statistik ringkas konten untuk Dashboard Creator Studio.
+     */
+    public function stats(): JsonResponse
+    {
+        $totalMedia = Media::count();
+        $avgRating = round((float) (Media::avg('rating') ?? 0), 2);
+        $withCover = Media::whereNotNull('file_path')->where('file_path', '!=', '')->count();
+
+        $byTipe = [
+            'Anime' => Media::where('tipe', 'Anime')->count(),
+            'Drama' => Media::where('tipe', 'Drama')->count(),
+            'Manga' => Media::where('tipe', 'Manga')->count(),
+            'Light Novel' => Media::where('tipe', 'Light Novel')->count(),
+        ];
+
+        return response()->json([
+            'data' => [
+                'total_media' => $totalMedia,
+                'avg_rating' => $avgRating,
+                'with_cover_count' => $withCover,
+                'by_tipe' => $byTipe,
+            ],
+        ], 200);
     }
 
     /**
@@ -39,11 +67,16 @@ class MediaController extends Controller
     {
         $data = $request->validated();
 
+        if (auth('api')->check()) {
+            $data['user_id'] = auth('api')->id();
+        }
+
         if ($request->hasFile('file_path')) {
             $data['file_path'] = $request->file('file_path')->store('media', 'public');
         }
 
         $media = Media::create($data);
+        $media->load(['users', 'creator']);
 
         return (new MediaResource($media))
             ->response()
@@ -52,11 +85,11 @@ class MediaController extends Controller
 
     /**
      * Display the specified resource.
-     * Menggunakan Route Model Binding & eager loading relasi users.
+     * Menggunakan Route Model Binding & eager loading relasi users dan creator.
      */
     public function show(Media $media): MediaResource
     {
-        $media->load('users');
+        $media->load(['users', 'creator']);
 
         return new MediaResource($media);
     }
@@ -69,6 +102,10 @@ class MediaController extends Controller
     {
         $data = $request->validated();
 
+        if (!$media->user_id && auth('api')->check()) {
+            $data['user_id'] = auth('api')->id();
+        }
+
         if ($request->hasFile('file_path')) {
             if ($media->file_path && Storage::disk('public')->exists($media->file_path)) {
                 Storage::disk('public')->delete($media->file_path);
@@ -77,6 +114,7 @@ class MediaController extends Controller
         }
 
         $media->update($data);
+        $media->load(['users', 'creator']);
 
         return new MediaResource($media);
     }

@@ -1,114 +1,114 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register - FlipPlay</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — FlipPlay Digital Entertainment</title>
+  <link rel="stylesheet" href="./output.css">
 </head>
-<body>
-    <nav class="navbar">
-        <div class="navbar-inner">
-            <a href="index.html" class="brand">Flip<span>Play</span></a>
-            <div class="nav-links">
-                <a href="index.html" class="nav-link">Katalog</a>
-                <a href="login.html" class="btn btn-secondary btn-sm">Login</a>
-                <a href="register.html" class="btn btn-primary btn-sm">Register</a>
-            </div>
+<body class="min-h-screen flex flex-col bg-background text-text antialiased">
+
+  <header id="app-navbar"></header>
+
+  <main class="relative flex-1 flex items-center justify-center px-5 py-16">
+    <div class="pointer-events-none absolute inset-0 overflow-hidden">
+      <div class="absolute -top-24 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-secondary/15 blur-3xl"></div>
+      <div class="absolute bottom-0 left-10 h-72 w-72 rounded-full bg-primary/15 blur-3xl"></div>
+    </div>
+
+    <div class="relative w-full max-w-md">
+      <section class="rounded-3xl border border-white/10 bg-surface/95 p-7 sm:p-9 shadow-2xl backdrop-blur-xl">
+        <div class="mb-6 text-center">
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-pink-500/30 bg-pink-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-pink-300">
+            Create Free Account
+          </span>
+          <h1 class="mt-3 text-2xl sm:text-3xl font-black tracking-tight text-white">
+            Gabung ke Flip<span class="text-secondary">Play</span>
+          </h1>
+          <p class="mt-2 text-sm text-zinc-400">
+            Akun baru otomatis terdaftar dengan role <strong class="text-zinc-200">user</strong> untuk menjelajahi katalog &amp; menyimpan koleksi pribadi.
+          </p>
         </div>
-    </nav>
 
-    <main class="auth-container">
-        <div class="card">
-            <h2>Daftar Akun Baru</h2>
-            <p class="media-meta" style="margin-bottom: 16px;">Akun baru otomatis mendapatkan role <strong>user</strong>.</p>
-            <div id="alert-box" class="alert hidden"></div>
+        <div id="alert-box" class="hidden" role="alert"></div>
 
-            <form id="register-form" novalidate>
-                <div class="form-group">
-                    <label for="name">Nama Lengkap</label>
-                    <input type="text" id="name" name="name" placeholder="Nama lengkap kamu" required>
-                    <small class="error-text" id="error-name"></small>
-                </div>
+        <form id="register-form" novalidate class="space-y-4">
+          <div>
+            <label for="name" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-300">Nama Lengkap</label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              autocomplete="name"
+              placeholder="Contoh: Rizqi Maulana"
+              class="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-primary focus:ring-1 focus:ring-primary"
+              required
+            >
+            <p id="error-name" class="hidden mt-1.5 text-xs font-medium text-rose-400"></p>
+          </div>
 
-                <div class="form-group">
-                    <label for="email">Email</label>
-                    <input type="email" id="email" name="email" placeholder="nama@email.com" required>
-                    <small class="error-text" id="error-email"></small>
-                </div>
+          <div>
+            <label for="email" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-300">Alamat Email</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              autocomplete="email"
+              placeholder="nama@email.com"
+              class="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-primary focus:ring-1 focus:ring-primary"
+              required
+            >
+            <p id="error-email" class="hidden mt-1.5 text-xs font-medium text-rose-400"></p>
+          </div>
 
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" name="password" placeholder="Minimal 6 karakter" required>
-                    <small class="error-text" id="error-password"></small>
-                </div>
+          <div>
+            <label for="password" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-300">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              autocomplete="new-password"
+              placeholder="Minimal 6 karakter"
+              class="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-primary focus:ring-1 focus:ring-primary"
+              required
+            >
+            <p id="error-password" class="hidden mt-1.5 text-xs font-medium text-rose-400"></p>
+          </div>
 
-                <button type="submit" id="submit-btn" class="btn btn-primary btn-block">Daftar</button>
-            </form>
+          <div>
+            <label for="password_confirmation" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-300">Konfirmasi Password</label>
+            <input
+              type="password"
+              id="password_confirmation"
+              name="password_confirmation"
+              autocomplete="new-password"
+              placeholder="Ketik ulang password"
+              class="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-primary focus:ring-1 focus:ring-primary"
+              required
+            >
+            <p id="error-password_confirmation" class="hidden mt-1.5 text-xs font-medium text-rose-400"></p>
+          </div>
 
-            <p class="media-meta" style="margin-top: 16px; text-align: center;">
-                Sudah punya akun? <a href="login.html">Login di sini</a>
-            </p>
-        </div>
-    </main>
+          <button
+            type="submit"
+            id="submit-btn"
+            class="mt-2 w-full rounded-xl bg-primary px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-purple-900/40 transition hover:bg-primary-dark cursor-pointer"
+          >
+            Buat Akun FlipPlay
+          </button>
+        </form>
 
-    <script src="config.js"></script>
-    <script src="api.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const form = document.querySelector('#register-form');
-            const submitBtn = document.querySelector('#submit-btn');
-            const alertBox = document.querySelector('#alert-box');
+        <p class="mt-6 text-center text-xs sm:text-sm text-zinc-400">
+          Sudah punya akun?
+          <a href="login.html" class="font-bold text-purple-400 hover:text-purple-300">Login di sini</a>
+        </p>
+      </section>
+    </div>
+  </main>
 
-            form.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                clearFieldErrors(form);
-                alertBox.className = 'alert hidden';
+  <footer id="app-footer"></footer>
 
-                submitBtn.disabled = true;
-                submitBtn.textContent = 'Mendaftarkan...';
-
-                try {
-                    const response = await fetch(`${API_BASE_URL}/auth/register`, {
-                        method: 'POST',
-                        headers: {
-                            Accept: 'application/json',
-                            'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({
-                            name: form.name.value.trim(),
-                            email: form.email.value.trim(),
-                            password: form.password.value,
-                        }),
-                    });
-
-                    const result = await response.json().catch(() => ({}));
-
-                    if (!response.ok) {
-                        if (response.status === 422 && result.errors) {
-                            showFieldErrors(form, result.errors);
-                        } else {
-                            alertBox.className = 'alert alert-error';
-                            alertBox.textContent = result.message || 'Registrasi gagal.';
-                        }
-                        return;
-                    }
-
-                    alertBox.className = 'alert alert-success';
-                    alertBox.textContent = 'Registrasi berhasil! Mengalihkan ke halaman login...';
-                    form.reset();
-                    setTimeout(() => {
-                        window.location.href = 'login.html';
-                    }, 1200);
-                } catch (error) {
-                    alertBox.className = 'alert alert-error';
-                    alertBox.textContent = `Gagal terhubung ke server: ${error.message}`;
-                } finally {
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = 'Daftar';
-                }
-            });
-        });
-    </script>
+  <script src="./config.js"></script>
+  <script type="module" src="./js/auth.js"></script>
 </body>
 </html>

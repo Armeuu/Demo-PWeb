@@ -61,11 +61,37 @@ class UserController extends Controller
     }
 
     /**
+     * Memastikan pengguna hanya dapat mengubah koleksi miliknya sendiri (kecuali role creator).
+     */
+    private function authorizeCollectionMutation(User $targetUser): ?JsonResponse
+    {
+        $authUser = auth('api')->user();
+        if (!$authUser || ($authUser->id !== $targetUser->id && $authUser->role !== 'creator')) {
+            return response()->json([
+                'message' => 'Forbidden. Anda hanya dapat mengelola koleksi milik akun Anda sendiri.',
+            ], 403);
+        }
+
+        return null;
+    }
+
+    /**
      * Menampilkan daftar media yang ada di koleksi pengguna.
      */
     public function getCollection(User $user): AnonymousResourceCollection
     {
-        return MediaResource::collection($user->media);
+        return MediaResource::collection($user->media()->with('creator')->latest('media_user.created_at')->get());
+    }
+
+    /**
+     * Shortcut koleksi pribadi pengguna yang sedang login (/api/me/collection).
+     */
+    public function myCollection(): AnonymousResourceCollection
+    {
+        /** @var User $user */
+        $user = auth('api')->user();
+
+        return $this->getCollection($user);
     }
 
     /**
@@ -74,6 +100,10 @@ class UserController extends Controller
      */
     public function addToCollection(AddMediaToCollectionRequest $request, User $user): JsonResponse
     {
+        if ($denied = $this->authorizeCollectionMutation($user)) {
+            return $denied;
+        }
+
         return DB::transaction(function () use ($request, $user) {
             $mediaId = (int) $request->validated('media_id');
             $status = $request->validated('status') ?? 'Sedang Ditonton';
@@ -104,11 +134,23 @@ class UserController extends Controller
         });
     }
 
+    public function addToMyCollection(AddMediaToCollectionRequest $request): JsonResponse
+    {
+        /** @var User $user */
+        $user = auth('api')->user();
+
+        return $this->addToCollection($request, $user);
+    }
+
     /**
      * Custom Action: Memperbarui status media di koleksi pengguna (misal dari "Sedang Ditonton" ke "Selesai").
      */
     public function updateCollectionStatus(Request $request, User $user, int $mediaId): JsonResponse
     {
+        if ($denied = $this->authorizeCollectionMutation($user)) {
+            return $denied;
+        }
+
         $request->validate([
             'status' => 'required|string|max:50',
             'catatan' => 'nullable|string|max:500',
@@ -122,14 +164,24 @@ class UserController extends Controller
             ], 404);
         }
 
-        $user->media()->updateExistingPivot($mediaId, array_filter([
-            'status' => $request->status,
-            'catatan' => $request->catatan,
-        ]));
+        $pivotUpdates = ['status' => $request->status];
+        if ($request->has('catatan')) {
+            $pivotUpdates['catatan'] = $request->input('catatan');
+        }
+
+        $user->media()->updateExistingPivot($mediaId, $pivotUpdates);
 
         return response()->json([
             'message' => 'Status koleksi media berhasil diperbarui'
         ], 200);
+    }
+
+    public function updateMyCollectionStatus(Request $request, int $mediaId): JsonResponse
+    {
+        /** @var User $user */
+        $user = auth('api')->user();
+
+        return $this->updateCollectionStatus($request, $user, $mediaId);
     }
 
     /**
@@ -137,6 +189,10 @@ class UserController extends Controller
      */
     public function removeFromCollection(User $user, int $mediaId): JsonResponse
     {
+        if ($denied = $this->authorizeCollectionMutation($user)) {
+            return $denied;
+        }
+
         return DB::transaction(function () use ($user, $mediaId) {
             $lockedUser = User::where('id', $user->id)->lockForUpdate()->firstOrFail();
 
@@ -152,5 +208,13 @@ class UserController extends Controller
                 'message' => 'Media berhasil dihapus dari koleksi pengguna'
             ], 200);
         });
+    }
+
+    public function removeFromMyCollection(int $mediaId): JsonResponse
+    {
+        /** @var User $user */
+        $user = auth('api')->user();
+
+        return $this->removeFromCollection($user, $mediaId);
     }
 }

@@ -1,352 +1,338 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Creator Studio - FlipPlay</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Creator Studio — FlipPlay</title>
+  <link rel="stylesheet" href="./output.css">
 </head>
-<body>
-    <nav class="navbar">
-        <div class="navbar-inner">
-            <a href="index.html" class="brand">Flip<span>Play</span></a>
-            <div class="nav-links">
-                <a href="index.html" class="nav-link">Katalog</a>
-                <a href="creator.html" id="creator-studio-menu" class="nav-link active hidden">Creator Studio</a>
-                <span id="user-info" class="badge badge-role hidden"></span>
-                <a href="login.html" id="login-menu" class="btn btn-secondary btn-sm">Login</a>
-                <a href="register.html" id="register-menu" class="btn btn-primary btn-sm">Register</a>
-                <button type="button" id="logout-btn" class="btn btn-danger btn-sm hidden">Logout</button>
-            </div>
+<body class="min-h-screen flex flex-col bg-background text-text antialiased">
+
+  <header id="app-navbar"></header>
+
+  <main class="flex-1 px-5 py-12 lg:px-8">
+    <div class="mx-auto max-w-7xl space-y-10">
+      <!-- 1. Studio Header -->
+      <section class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div>
+          <span class="inline-flex items-center gap-2 rounded-full border border-pink-500/40 bg-secondary/15 px-3.5 py-1 text-xs font-bold uppercase tracking-widest text-pink-200">
+            <span>✦</span>
+            <span>Creator Role Protected Area</span>
+          </span>
+          <h1 class="mt-3 text-3xl sm:text-4xl font-black tracking-tight text-white">
+            FlipPlay <span class="text-secondary">Creator Studio</span>
+          </h1>
+          <p class="mt-2 max-w-2xl text-sm text-zinc-400">
+            Dashboard manajemen katalog media, statistik konten real-time, serta unggah cover publik (<code class="text-xs text-purple-300">multipart/form-data</code>) untuk Anime, Drama, Manga, dan Light Novel.
+          </p>
         </div>
-    </nav>
 
-    <main class="container">
-        <header class="hero">
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="#creator-form-panel" id="jump-add-btn" class="rounded-full bg-primary px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-lg shadow-purple-900/30 transition hover:bg-primary-dark">
+            + Tambah Konten Baru
+          </a>
+          <a href="index.html#catalog" class="rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-xs sm:text-sm font-semibold text-zinc-200 transition hover:bg-white/10">
+            Lihat Katalog Publik
+          </a>
+        </div>
+      </section>
+
+      <!-- 2. Creator Dashboard Statistics -->
+      <section aria-label="Statistik Konten Creator Studio" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div class="rounded-2xl border border-white/10 bg-surface p-5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Total Konten</p>
+          <p id="stat-total-media" class="mt-1.5 text-2xl font-black text-white">-</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-surface p-5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Rata-rata Rating</p>
+          <p id="stat-avg-rating" class="mt-1.5 text-2xl font-black text-amber-300">-</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-surface p-5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-purple-300">Anime</p>
+          <p id="stat-count-anime" class="mt-1.5 text-2xl font-black text-white">-</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-surface p-5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-pink-300">Drama</p>
+          <p id="stat-count-drama" class="mt-1.5 text-2xl font-black text-white">-</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-surface p-5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-orange-300">Manga</p>
+          <p id="stat-count-manga" class="mt-1.5 text-2xl font-black text-white">-</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-surface p-5">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Light Novel</p>
+          <p id="stat-count-ln" class="mt-1.5 text-2xl font-black text-white">-</p>
+        </div>
+      </section>
+
+      <!-- 3. Add / Edit Content Form + Live Cover Preview -->
+      <section id="creator-form-panel" class="rounded-3xl border border-white/10 bg-surface p-6 sm:p-8 shadow-2xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5 mb-6">
+          <div>
+            <span id="form-mode-badge" class="rounded-full border border-purple-500/35 bg-purple-500/15 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-purple-200">
+              Mode: Tambah Konten
+            </span>
+            <h2 id="form-title" class="mt-2 text-xl sm:text-2xl font-black text-white">Tambah Konten Media Baru</h2>
+          </div>
+          <button
+            type="button"
+            id="cancel-edit-btn"
+            class="hidden self-start sm:self-auto rounded-xl border border-white/15 bg-white/10 px-4 py-2 text-xs font-bold text-zinc-200 transition hover:bg-white/20 cursor-pointer"
+          >
+            ✕ Batal Edit
+          </button>
+        </div>
+
+        <form id="creator-form" novalidate class="grid gap-8 lg:grid-cols-12">
+          <input type="hidden" id="media-id" value="">
+
+          <!-- Left Column: Metadata Inputs (8 cols) -->
+          <div class="lg:col-span-8 space-y-5">
+            <div class="grid gap-4 sm:grid-cols-2">
+              <div class="sm:col-span-2">
+                <label for="judul" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-300">Judul Media *</label>
+                <input
+                  type="text"
+                  id="judul"
+                  name="judul"
+                  placeholder="Contoh: Solo Leveling / Omniscient Reader"
+                  class="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-primary"
+                >
+                <p id="error-judul" class="hidden mt-1.5 text-xs font-medium text-rose-400"></p>
+              </div>
+
+              <div>
+                <label for="tipe" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-300">Tipe Media *</label>
+                <select
+                  id="tipe"
+                  name="tipe"
+                  class="w-full rounded-xl border border-white/15 bg-zinc-950 px-4 py-3 text-sm text-white outline-none transition focus:border-primary"
+                >
+                  <option value="">-- Pilih Tipe Media --</option>
+                  <option value="Anime">Anime</option>
+                  <option value="Drama">Drama</option>
+                  <option value="Manga">Manga</option>
+                  <option value="Light Novel">Light Novel</option>
+                </select>
+                <p id="error-tipe" class="hidden mt-1.5 text-xs font-medium text-rose-400"></p>
+              </div>
+
+              <div>
+                <label for="tahun" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-300">Tahun Rilis *</label>
+                <input
+                  type="number"
+                  id="tahun"
+                  name="tahun"
+                  min="1900"
+                  max="2100"
+                  placeholder="2025"
+                  class="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-primary"
+                >
+                <p id="error-tahun" class="hidden mt-1.5 text-xs font-medium text-rose-400"></p>
+              </div>
+
+              <div>
+                <label for="genre" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-300">Genre</label>
+                <input
+                  type="text"
+                  id="genre"
+                  name="genre"
+                  placeholder="Contoh: Action, Fantasy, Adventure"
+                  class="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-primary"
+                >
+                <p id="error-genre" class="hidden mt-1.5 text-xs font-medium text-rose-400"></p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="rating" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-300">Rating (0–10)</label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    max="10"
+                    id="rating"
+                    name="rating"
+                    placeholder="8.9"
+                    class="w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-3 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-primary"
+                  >
+                  <p id="error-rating" class="hidden mt-1.5 text-xs font-medium text-rose-400"></p>
+                </div>
+
+                <div>
+                  <label for="status" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-300">Status Rilis</label>
+                  <input
+                    type="text"
+                    id="status"
+                    name="status"
+                    value="Ongoing"
+                    placeholder="Ongoing / Selesai"
+                    class="w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-3 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-primary"
+                  >
+                  <p id="error-status" class="hidden mt-1.5 text-xs font-medium text-rose-400"></p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Type-Specific Metadata Row -->
+            <div class="rounded-2xl border border-white/10 bg-black/25 p-4 space-y-4">
+              <p id="tipe-field-hint" class="text-xs font-semibold text-purple-300">
+                Metadata Tambahan (isi kolom yang relevan dengan tipe media):
+              </p>
+              <div class="grid gap-4 sm:grid-cols-3">
+                <div>
+                  <label for="episode" class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-zinc-400">Episode (Anime/Drama)</label>
+                  <input type="number" min="1" id="episode" name="episode" placeholder="12" class="w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-primary">
+                  <p id="error-episode" class="hidden mt-1 text-xs text-rose-400"></p>
+                </div>
+                <div>
+                  <label for="chapter" class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-zinc-400">Chapter / Vol (Manga/LN)</label>
+                  <input type="number" min="1" id="chapter" name="chapter" placeholder="120" class="w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-primary">
+                  <p id="error-chapter" class="hidden mt-1 text-xs text-rose-400"></p>
+                </div>
+                <div>
+                  <label for="studio" class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-zinc-400">Studio (Anime)</label>
+                  <input type="text" id="studio" name="studio" placeholder="MAPPA / Madhouse" class="w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-primary">
+                  <p id="error-studio" class="hidden mt-1 text-xs text-rose-400"></p>
+                </div>
+                <div>
+                  <label for="penulis" class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-zinc-400">Penulis (Manga/LN)</label>
+                  <input type="text" id="penulis" name="penulis" placeholder="Nama penulis" class="w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-primary">
+                  <p id="error-penulis" class="hidden mt-1 text-xs text-rose-400"></p>
+                </div>
+                <div class="sm:col-span-2">
+                  <label for="network" class="mb-1 block text-[11px] font-bold uppercase tracking-wider text-zinc-400">Network / Platform (Drama)</label>
+                  <input type="text" id="network" name="network" placeholder="tvN / Netflix" class="w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 outline-none focus:border-primary">
+                  <p id="error-network" class="hidden mt-1 text-xs text-rose-400"></p>
+                </div>
+              </div>
+            </div>
+
             <div>
-                <h1>Creator Studio</h1>
-                <p>Area khusus role <strong>creator</strong> untuk menambah, mengubah, menghapus konten, dan mengunggah cover.</p>
+              <label for="deskripsi" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-zinc-300">Sinopsis / Deskripsi (Maks 2000 Karakter)</label>
+              <textarea
+                id="deskripsi"
+                name="deskripsi"
+                rows="4"
+                maxlength="2000"
+                placeholder="Tuliskan sinopsis atau ringkasan cerita..."
+                class="w-full rounded-xl border border-white/15 bg-black/40 px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-primary"
+              ></textarea>
+              <p id="error-deskripsi" class="hidden mt-1.5 text-xs font-medium text-rose-400"></p>
             </div>
-            <a href="index.html" class="btn btn-secondary btn-sm">Lihat Halaman Utama</a>
-        </header>
+          </div>
 
-        <div id="alert-box" class="alert hidden"></div>
+          <!-- Right Column: Cover Upload & Live Preview (4 cols) -->
+          <div class="lg:col-span-4 flex flex-col justify-between space-y-5">
+            <div class="space-y-3">
+              <label for="file_path" class="block text-xs font-bold uppercase tracking-wider text-zinc-300">
+                Cover / Poster Media (JPG, PNG, WEBP &bull; Maks 10 MB)
+              </label>
 
-        <!-- Form Tambah / Edit Media dengan File Upload (FormData) -->
-        <section class="card">
-            <h2 id="form-title">Tambah Konten Media Baru</h2>
-            <form id="creator-form" novalidate>
-                <input type="hidden" id="media-id" value="">
-
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="judul">Judul Media *</label>
-                        <input type="text" id="judul" name="judul" placeholder="Contoh: Solo Leveling">
-                        <small class="error-text" id="error-judul"></small>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="tipe">Tipe *</label>
-                        <select id="tipe" name="tipe">
-                            <option value="">-- Pilih Tipe --</option>
-                            <option value="Anime">Anime</option>
-                            <option value="Manga">Manga</option>
-                            <option value="Drama">Drama</option>
-                        </select>
-                        <small class="error-text" id="error-tipe"></small>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="tahun">Tahun Rilis *</label>
-                        <input type="number" id="tahun" name="tahun" placeholder="2024">
-                        <small class="error-text" id="error-tahun"></small>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="genre">Genre</label>
-                        <input type="text" id="genre" name="genre" placeholder="Action, Fantasy">
-                        <small class="error-text" id="error-genre"></small>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="rating">Rating (0 - 10)</label>
-                        <input type="number" step="0.1" id="rating" name="rating" placeholder="8.8">
-                        <small class="error-text" id="error-rating"></small>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="status">Status</label>
-                        <input type="text" id="status" name="status" value="Selesai" placeholder="Selesai / Publishing">
-                        <small class="error-text" id="error-status"></small>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="episode">Episode (Anime/Drama)</label>
-                        <input type="number" id="episode" name="episode" placeholder="12">
-                        <small class="error-text" id="error-episode"></small>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="chapter">Chapter (Manga)</label>
-                        <input type="number" id="chapter" name="chapter" placeholder="100">
-                        <small class="error-text" id="error-chapter"></small>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="studio">Studio (Anime)</label>
-                        <input type="text" id="studio" name="studio" placeholder="A-1 Pictures">
-                        <small class="error-text" id="error-studio"></small>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="penulis">Penulis (Manga)</label>
-                        <input type="text" id="penulis" name="penulis" placeholder="Eiichiro Oda">
-                        <small class="error-text" id="error-penulis"></small>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="network">Network (Drama)</label>
-                        <input type="text" id="network" name="network" placeholder="tvN">
-                        <small class="error-text" id="error-network"></small>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="file_path">Cover / Thumbnail (jpg/png/webp, maks 10MB)</label>
-                        <input type="file" id="file_path" name="file_path" accept="image/jpeg,image/png,image/webp">
-                        <small class="error-text" id="error-file_path"></small>
-                    </div>
+              <!-- Live Preview Frame -->
+              <div class="relative aspect-[3/4] w-full overflow-hidden rounded-2xl border-2 border-dashed border-white/15 bg-black/40 flex items-center justify-center">
+                <img id="cover-preview-img" src="" alt="Preview Cover" class="hidden h-full w-full object-cover">
+                <div id="cover-preview-placeholder" class="p-6 text-center">
+                  <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white/5 text-xl text-purple-300 mb-3">
+                    🖼️
+                  </div>
+                  <p class="text-xs font-bold text-zinc-200">Preview Cover Media</p>
+                  <p class="mt-1 text-[11px] text-zinc-500">Pilih file gambar di bawah untuk menampilkan pratinjau sebelum diunggah ke server.</p>
                 </div>
+                <span id="cover-preview-badge" class="hidden absolute top-3 left-3 rounded-full border border-white/20 bg-black/80 px-3 py-1 text-[10px] font-bold text-emerald-300 backdrop-blur-md"></span>
+              </div>
 
-                <div class="form-group">
-                    <label for="deskripsi">Deskripsi</label>
-                    <textarea id="deskripsi" name="deskripsi" placeholder="Sinopsis singkat media..."></textarea>
-                    <small class="error-text" id="error-deskripsi"></small>
-                </div>
-
-                <div style="display: flex; gap: 10px;">
-                    <button type="submit" id="submit-btn" class="btn btn-primary">Simpan Konten</button>
-                    <button type="button" id="cancel-edit-btn" class="btn btn-secondary hidden">Batal Edit</button>
-                </div>
-            </form>
-        </section>
-
-        <!-- Tabel Manajemen Konten -->
-        <section class="card">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                <h2 style="margin-bottom: 0;">Daftar Konten Creator Studio</h2>
-                <button type="button" id="refresh-btn" class="btn btn-secondary btn-sm">Muat Ulang</button>
+              <input
+                type="file"
+                id="file_path"
+                name="file_path"
+                accept="image/jpeg,image/png,image/webp"
+                class="block w-full rounded-xl border border-white/15 bg-black/40 px-3 py-2.5 text-xs text-zinc-300 file:mr-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white hover:file:bg-primary-dark cursor-pointer"
+              >
+              <button
+                type="button"
+                id="clear-file-btn"
+                class="hidden w-full rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-zinc-300 transition hover:bg-white/10 cursor-pointer"
+              >
+                Batalkan Pilihan File Baru
+              </button>
+              <p id="error-file_path" class="hidden text-xs font-medium text-rose-400"></p>
             </div>
-            <div id="status-message" class="status-message">Memuat data...</div>
-            <div class="table-wrapper">
-                <table id="media-table" class="hidden">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Cover</th>
-                            <th>Judul</th>
-                            <th>Tipe</th>
-                            <th>Rating</th>
-                            <th>Status</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="media-tbody"></tbody>
-                </table>
+
+            <div class="space-y-2.5 pt-2">
+              <button
+                type="submit"
+                id="submit-btn"
+                class="w-full rounded-xl bg-primary px-6 py-3.5 text-sm font-bold text-white shadow-xl shadow-purple-900/40 transition hover:bg-primary-dark cursor-pointer"
+              >
+                Simpan Konten ke Katalog
+              </button>
             </div>
-        </section>
-    </main>
+          </div>
+        </form>
+      </section>
 
-    <script src="config.js"></script>
-    <script src="api.js"></script>
-    <script>
-        // Route Guard: pastikan user sudah login dan memiliki role 'creator'
-        (function guardCreatorRoute() {
-            const token = getToken();
-            const role = getUserRole();
-            if (!token || role !== 'creator') {
-                sessionStorage.setItem(
-                    'authFlashError',
-                    'Akses ditolak: halaman Creator Studio hanya untuk pengguna dengan role creator. Silakan login terlebih dahulu.'
-                );
-                window.location.href = 'login.html';
-            }
-        })();
+      <!-- 4. Content Management Table / List -->
+      <section class="rounded-3xl border border-white/10 bg-surface p-6 sm:p-8 shadow-xl">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-white/10 pb-5 mb-6">
+          <div>
+            <h2 class="text-xl font-black text-white">Content Management</h2>
+            <p class="mt-0.5 text-xs text-zinc-400">Daftar seluruh konten media yang terdaftar pada REST API FlipPlay.</p>
+          </div>
 
-        let loadedItems = [];
+          <div class="flex flex-wrap items-center gap-2.5">
+            <input
+              type="text"
+              id="creator-search"
+              placeholder="Cari judul konten..."
+              class="w-full sm:w-56 rounded-xl border border-white/15 bg-black/40 px-3.5 py-2 text-xs text-white placeholder-zinc-500 outline-none focus:border-primary"
+            >
+            <select
+              id="creator-filter-tipe"
+              aria-label="Filter Tipe Konten"
+              class="rounded-xl border border-white/15 bg-zinc-950 px-3.5 py-2 text-xs text-white outline-none focus:border-primary"
+            >
+              <option value="">Semua Tipe</option>
+              <option value="Anime">Anime</option>
+              <option value="Drama">Drama</option>
+              <option value="Manga">Manga</option>
+              <option value="Light Novel">Light Novel</option>
+            </select>
+            <button
+              type="button"
+              id="refresh-btn"
+              class="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold text-zinc-200 transition hover:bg-white/10 cursor-pointer"
+            >
+              ↻ Muat Ulang
+            </button>
+          </div>
+        </div>
 
-        function showAlert(type, message) {
-            const alertBox = document.querySelector('#alert-box');
-            alertBox.className = `alert alert-${type}`;
-            alertBox.textContent = message;
-        }
+        <div id="creator-list-loading" class="py-10 text-center text-sm text-zinc-400">Memuat daftar konten Creator Studio...</div>
+        <div id="creator-list-empty" class="hidden py-12 text-center text-sm text-zinc-400">Tidak ada konten yang cocok dengan filter.</div>
 
-        function resetFormMode() {
-            const form = document.querySelector('#creator-form');
-            form.reset();
-            clearFieldErrors(form);
-            document.querySelector('#media-id').value = '';
-            document.querySelector('#form-title').textContent = 'Tambah Konten Media Baru';
-            document.querySelector('#submit-btn').textContent = 'Simpan Konten';
-            document.querySelector('#cancel-edit-btn').classList.add('hidden');
-        }
+        <div id="creator-table-wrap" class="hidden overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-white/10 text-[11px] font-bold uppercase tracking-wider text-zinc-400">
+                <th class="py-3 pr-4">Cover</th>
+                <th class="py-3 px-4">Judul &amp; Genre</th>
+                <th class="py-3 px-4">Tipe</th>
+                <th class="py-3 px-4">Rating</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 pl-4 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="media-tbody" class="divide-y divide-white/10"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
 
-        function startEdit(id) {
-            const item = loadedItems.find((m) => m.id === id);
-            if (!item) return;
+  <footer id="app-footer"></footer>
 
-            const form = document.querySelector('#creator-form');
-            clearFieldErrors(form);
-
-            document.querySelector('#media-id').value = item.id;
-            form.judul.value = item.judul || '';
-            form.tipe.value = item.tipe || '';
-            form.tahun.value = item.tahun || '';
-            form.genre.value = item.genre || '';
-            form.rating.value = item.rating ?? '';
-            form.status.value = item.status || 'Selesai';
-            form.episode.value = item.episode ?? '';
-            form.chapter.value = item.chapter ?? '';
-            form.studio.value = item.studio || '';
-            form.penulis.value = item.penulis || '';
-            form.network.value = item.network || '';
-            form.deskripsi.value = item.deskripsi || '';
-
-            document.querySelector('#form-title').textContent = `Edit Konten #${item.id}: ${item.judul}`;
-            document.querySelector('#submit-btn').textContent = 'Perbarui Konten';
-            document.querySelector('#cancel-edit-btn').classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        async function loadCreatorMedia() {
-            const statusEl = document.querySelector('#status-message');
-            const tableEl = document.querySelector('#media-table');
-            const tbodyEl = document.querySelector('#media-tbody');
-
-            statusEl.textContent = 'Memuat daftar konten...';
-            tableEl.classList.add('hidden');
-            tbodyEl.innerHTML = '';
-
-            try {
-                const result = await apiFetch('/creator/media?per_page=50');
-                loadedItems = result.data || [];
-
-                if (loadedItems.length === 0) {
-                    statusEl.textContent = 'Belum ada konten media.';
-                    return;
-                }
-
-                statusEl.textContent = '';
-                tableEl.classList.remove('hidden');
-                tbodyEl.innerHTML = loadedItems.map((item) => `
-                    <tr>
-                        <td>${item.id}</td>
-                        <td>
-                            ${item.file_url
-                                ? `<a href="${escapeHtml(item.file_url)}" target="_blank" rel="noopener"><img src="${escapeHtml(item.file_url)}" alt="${escapeHtml(item.judul)}" class="thumb-sm"></a>`
-                                : '<span class="media-meta">-</span>'}
-                        </td>
-                        <td><strong>${escapeHtml(item.judul)}</strong><div class="media-meta">${escapeHtml(item.genre || '-')}</div></td>
-                        <td><span class="badge ${tipeBadgeClass(item.tipe)}">${escapeHtml(item.tipe)}</span></td>
-                        <td>⭐ ${item.rating ?? 0}</td>
-                        <td>${escapeHtml(item.status || '-')}</td>
-                        <td>
-                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                                <button type="button" class="btn btn-secondary btn-sm" onclick="startEdit(${item.id})">Edit</button>
-                                <button type="button" class="btn btn-danger btn-sm" onclick="deleteMedia(${item.id})">Hapus</button>
-                            </div>
-                        </td>
-                    </tr>
-                `).join('');
-            } catch (error) {
-                statusEl.textContent = '';
-                if (error.status === 403) {
-                    showAlert('error', 'Akses ditolak (403 Forbidden): Hanya role creator yang dapat membuka Creator Studio.');
-                } else {
-                    showAlert('error', `Gagal memuat data: ${error.message}`);
-                }
-            }
-        }
-
-        async function handleSubmit(e) {
-            e.preventDefault();
-            const form = e.target;
-            const submitBtn = document.querySelector('#submit-btn');
-            const editId = document.querySelector('#media-id').value;
-
-            clearFieldErrors(form);
-            submitBtn.disabled = true;
-            submitBtn.textContent = editId ? 'Memperbarui...' : 'Menyimpan...';
-
-            const formData = new FormData(form);
-            // Hapus file_path kosong agar tidak gagal validasi image saat edit tanpa ganti cover
-            const fileInput = form.querySelector('#file_path');
-            if (!fileInput.files || fileInput.files.length === 0) {
-                formData.delete('file_path');
-            }
-
-            try {
-                if (editId) {
-                    // Method spoofing untuk upload file saat PATCH (sesuai Modul 6 Bab 3.2)
-                    formData.append('_method', 'PATCH');
-                    await apiFetch(`/creator/media/${editId}`, {
-                        method: 'POST',
-                        body: formData,
-                    });
-                    showAlert('success', 'Konten berhasil diperbarui!');
-                } else {
-                    await apiFetch('/creator/media', {
-                        method: 'POST',
-                        body: formData,
-                    });
-                    showAlert('success', 'Konten baru berhasil ditambahkan!');
-                }
-
-                resetFormMode();
-                await loadCreatorMedia();
-            } catch (error) {
-                if (error.status === 422 && error.body?.errors) {
-                    showFieldErrors(form, error.body.errors);
-                    showAlert('error', 'Validasi gagal. Periksa kembali field yang ditandai merah.');
-                } else if (error.status === 403) {
-                    showAlert('error', 'Akses ditolak (403): Hanya role creator yang dapat melakukan aksi ini.');
-                } else {
-                    showAlert('error', `Gagal menyimpan: ${error.message}`);
-                }
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.textContent = document.querySelector('#media-id').value ? 'Perbarui Konten' : 'Simpan Konten';
-            }
-        }
-
-        async function deleteMedia(id) {
-            if (!confirm('Yakin ingin menghapus konten ini? Tindakan ini tidak dapat dibatalkan.')) {
-                return;
-            }
-
-            try {
-                await apiFetch(`/creator/media/${id}`, { method: 'DELETE' });
-                showAlert('success', 'Konten berhasil dihapus.');
-                await loadCreatorMedia();
-            } catch (error) {
-                if (error.status === 403) {
-                    showAlert('error', 'Akses ditolak (403): Hanya role creator yang dapat menghapus konten.');
-                } else if (error.status === 404) {
-                    showAlert('error', 'Konten tidak ditemukan (404).');
-                    await loadCreatorMedia();
-                } else {
-                    showAlert('error', `Gagal menghapus: ${error.message}`);
-                }
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            renderNavigation();
-            loadCreatorMedia();
-
-            document.querySelector('#creator-form').addEventListener('submit', handleSubmit);
-            document.querySelector('#cancel-edit-btn').addEventListener('click', resetFormMode);
-            document.querySelector('#refresh-btn').addEventListener('click', loadCreatorMedia);
-        });
-    </script>
+  <script src="./config.js"></script>
+  <script type="module" src="./js/creator.js"></script>
 </body>
 </html>

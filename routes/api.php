@@ -31,7 +31,16 @@ Route::middleware('auth:api')->group(function () {
     // Auth Profile & Logout (untuk semua role: user & creator)
     Route::prefix('auth')->group(function () {
         Route::get('me', [AuthController::class, 'me']);
+        Route::patch('profile', [AuthController::class, 'updateProfile']);
         Route::post('logout', [AuthController::class, 'logout']);
+    });
+
+    // Koleksi pribadi pengguna aktif (/api/me/collection)
+    Route::prefix('me')->group(function () {
+        Route::get('collection', [UserController::class, 'myCollection']);
+        Route::post('collection', [UserController::class, 'addToMyCollection']);
+        Route::patch('collection/{media}', [UserController::class, 'updateMyCollectionStatus']);
+        Route::delete('collection/{media}', [UserController::class, 'removeFromMyCollection']);
     });
 
     // Manajemen Watchlist / Koleksi Pengguna (untuk semua role: user & creator)
@@ -47,8 +56,9 @@ Route::middleware('auth:api')->group(function () {
     // 3. CREATOR STUDIO (RBAC: Hanya dapat diakses oleh role 'creator')
     // =====================================================================
     Route::middleware('role:creator')->group(function () {
-        // Area Creator Studio: CRUD penuh konten media + File Upload
+        // Area Creator Studio: Statistik + CRUD penuh konten media + File Upload
         Route::prefix('creator')->group(function () {
+            Route::get('stats', [MediaController::class, 'stats'])->name('creator.stats');
             Route::apiResource('media', MediaController::class)
                 ->parameters(['media' => 'media'])
                 ->names('creator.media');

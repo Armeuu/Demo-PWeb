@@ -68,6 +68,33 @@ class MediaApiTest extends TestCase
         }
     }
 
+    public function test_can_filter_media_by_genre_and_support_light_novel_with_creator_relation(): void
+    {
+        $genreRes = $this->getJson('/api/media?genre=Military');
+        $genreRes->assertStatus(200);
+        $items = $genreRes->json('data');
+        $this->assertNotEmpty($items);
+        $this->assertEquals('86 - Eighty-Six', $items[0]['judul']);
+        $this->assertEquals('Light Novel', $items[0]['tipe']);
+        $this->assertEquals('Creator FlipPlay', $items[0]['creator']['name'] ?? null);
+
+        $createLn = $this->withToken($this->creatorToken)->postJson('/api/media', [
+            'judul' => 'Mushoku Tensei',
+            'tipe' => 'Light Novel',
+            'genre' => 'Fantasy, Adventure',
+            'rating' => 8.9,
+            'tahun' => 2014,
+            'status' => 'Selesai',
+            'chapter' => 26,
+            'penulis' => 'Rifujin na Magonote',
+            'deskripsi' => 'Kisah reinkarnasi Rudeus Greyrat di dunia pedang dan sihir.',
+        ]);
+
+        $createLn->assertStatus(201)
+            ->assertJsonPath('data.tipe', 'Light Novel')
+            ->assertJsonPath('data.creator.role', 'creator');
+    }
+
     public function test_can_create_media_happy_path_as_creator(): void
     {
         $payload = [

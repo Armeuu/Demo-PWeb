@@ -166,5 +166,32 @@ class AuthAndCreatorStudioTest extends TestCase
         $deleteRes = $this->withToken($creatorToken)->deleteJson("/api/creator/media/{$mediaId}");
         $deleteRes->assertStatus(200);
         Storage::disk('public')->assertMissing($newFilePath);
+
+        // 5. Creator stats endpoint returns aggregate statistics
+        $statsRes = $this->withToken($creatorToken)->getJson('/api/creator/stats');
+        $statsRes->assertStatus(200)
+            ->assertJsonStructure([
+                'data' => [
+                    'total_media',
+                    'avg_rating',
+                    'with_cover_count',
+                    'by_tipe' => ['Anime', 'Drama', 'Manga', 'Light Novel'],
+                ],
+            ]);
+    }
+
+    public function test_authenticated_user_can_update_profile_without_escalating_role(): void
+    {
+        $user = User::where('email', 'rizqi@student.umm.ac.id')->first();
+        $token = auth('api')->login($user);
+
+        $res = $this->withToken($token)->patchJson('/api/auth/profile', [
+            'name' => 'Rizqi Maulana Updated',
+            'role' => 'creator',
+        ]);
+
+        $res->assertStatus(200)
+            ->assertJsonPath('user.name', 'Rizqi Maulana Updated')
+            ->assertJsonPath('user.role', 'user');
     }
 }

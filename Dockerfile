@@ -41,5 +41,5 @@ RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/fra
 # Expose Railway port
 EXPOSE 8080
 
-# Create storage symlink and start Laravel server
-CMD php artisan storage:link --force || true; php artisan serve --host=0.0.0.0 --port=${PORT:-8080}
+# Run non-destructive migrations, create storage symlink, and start Laravel server
+CMD php artisan migrate --force && (php artisan storage:link --force || true) && php artisan serve --host=0.0.0.0 --port=${PORT:-8080}
