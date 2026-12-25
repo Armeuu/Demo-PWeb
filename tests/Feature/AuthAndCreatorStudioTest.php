@@ -2,16 +2,24 @@
 
 namespace Tests\Feature;
 
-use App\Models\Media;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use PHPOpenSourceSaver\JWTAuth\JWTGuard;
 use Tests\TestCase;
 
 class AuthAndCreatorStudioTest extends TestCase
 {
     use RefreshDatabase;
+
+    private function jwtLogin(User $user): string
+    {
+        /** @var JWTGuard $guard */
+        $guard = auth('api');
+
+        return (string) $guard->login($user);
+    }
 
     protected function setUp(): void
     {
@@ -92,8 +100,8 @@ class AuthAndCreatorStudioTest extends TestCase
         $this->getJson('/api/creator/media')->assertStatus(401);
         $this->postJson('/api/creator/media', [])->assertStatus(401);
 
-        $user = User::where('role', 'user')->first();
-        $userToken = auth('api')->login($user);
+        $user = User::where('role', 'user')->firstOrFail();
+        $userToken = $this->jwtLogin($user);
 
         // Role 'user' mengakses Creator Studio -> 403 Forbidden
         $this->withToken($userToken)->getJson('/api/creator/media')->assertStatus(403);
@@ -108,8 +116,8 @@ class AuthAndCreatorStudioTest extends TestCase
     {
         Storage::fake('public');
 
-        $creator = User::where('role', 'creator')->first();
-        $creatorToken = auth('api')->login($creator);
+        $creator = User::where('role', 'creator')->firstOrFail();
+        $creatorToken = $this->jwtLogin($creator);
 
         $file = UploadedFile::fake()->image('solo-leveling.jpg', 600, 800);
 
@@ -182,8 +190,8 @@ class AuthAndCreatorStudioTest extends TestCase
 
     public function test_authenticated_user_can_update_profile_without_escalating_role(): void
     {
-        $user = User::where('email', 'rizqi@student.umm.ac.id')->first();
-        $token = auth('api')->login($user);
+        $user = User::where('email', 'rizqi@student.umm.ac.id')->firstOrFail();
+        $token = $this->jwtLogin($user);
 
         $res = $this->withToken($token)->patchJson('/api/auth/profile', [
             'name' => 'Rizqi Maulana Updated',

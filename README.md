@@ -21,7 +21,6 @@ Proyek ini merupakan implementasi utuh Praktikum Pemrograman Web **Modul 1 hingg
 - **Backend**: PHP 8.2+, Laravel 12, Eloquent ORM, Form Request Validation, API Resource
 - **Autentikasi & Keamanan**: JWT (`php-open-source-saver/jwt-auth`), Custom Middleware `CheckRole` (`role:creator`), Token Blacklist on Logout, Scoped CORS
 - **Penyimpanan File & Database**: MySQL (Railway) / SQLite (Testing), Laravel Public Storage (`storage/app/public/media` + `storage:link`)
-- **Simulasi OOP Dasar**: PHP 8.2 OOP CLI (`modul3-cli/`)
 - **Pengujian**: PHPUnit Feature & Unit Tests (28 pengujian otomatis) + Postman Collection v2.1
 
 ---
@@ -55,10 +54,6 @@ Proyek ini merupakan implementasi utuh Praktikum Pemrograman Web **Modul 1 hingg
 │   ├── main.css                 # Konfigurasi tema Tailwind CSS v4 (@theme)
 │   ├── output.css               # Hasil kompilasi Tailwind CSS v4 teroptimasi
 │   └── vercel.json              # Konfigurasi hosting statis Vercel
-├── modul3-cli/                  # Simulasi CLI PHP OOP Modul 3 (Media, Anime, Manga, Drama, Katalog, User)
-│   ├── index.php                # Entry point CLI simulasi OOP
-│   └── src/                     # Class ber-namespace FlipPlay\
-├── codelab-frontend/            # Arsip latihan Codelab Modul 6
 ├── routes/
 │   ├── api.php                  # Seluruh endpoint REST API publik, terproteksi JWT, dan khusus creator
 │   └── web.php                  # Route web tambahan (/books)
@@ -92,12 +87,7 @@ Proyek ini merupakan implementasi utuh Praktikum Pemrograman Web **Modul 1 hingg
 
 ## 🚀 Cara Menjalankan di Lokal
 
-### 1. Simulasi CLI PHP OOP (Modul 3)
-```bash
-php modul3-cli/index.php
-```
-
-### 2. Backend Laravel REST API
+### 1. Backend Laravel REST API
 Pastikan PHP `>= 8.2`, Composer, dan MySQL/SQLite aktif:
 ```bash
 composer install
@@ -108,7 +98,6 @@ php artisan migrate --seed
 php artisan storage:link
 php artisan serve
 ```
-*(Catatan Windows dengan multi-PHP: gunakan `.\artisan.bat` jika `php` default di PATH masih versi 8.1).*
 Backend lokal aktif di `http://127.0.0.1:8000`.
 
 Untuk menjalankan seluruh pengujian otomatis:
@@ -116,7 +105,7 @@ Untuk menjalankan seluruh pengujian otomatis:
 php artisan test
 ```
 
-### 3. Frontend (`frontend/`)
+### 2. Frontend (`frontend/`)
 Jalankan static server dari folder `frontend/`:
 ```bash
 php -S 127.0.0.1:5500 -t frontend

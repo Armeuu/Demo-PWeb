@@ -15,8 +15,10 @@ class MediaWebController extends Controller
      */
     public function index(Request $request): View
     {
-        $search = $request->query('search');
-        $tipe = $request->query('tipe');
+        $rawSearch = $request->query('search');
+        $search = is_string($rawSearch) ? $rawSearch : null;
+        $rawTipe = $request->query('tipe');
+        $tipe = is_string($rawTipe) ? $rawTipe : null;
 
         $mediaCollection = Media::query()
             ->search($search)

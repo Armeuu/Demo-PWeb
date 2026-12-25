@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\AddMediaToCollectionRequest;
 use App\Http\Resources\MediaResource;
 use App\Http\Resources\UserResource;
-use App\Models\Media;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -65,6 +64,7 @@ class UserController extends Controller
      */
     private function authorizeCollectionMutation(User $targetUser): ?JsonResponse
     {
+        /** @var User|null $authUser */
         $authUser = auth('api')->user();
         if (!$authUser || ($authUser->id !== $targetUser->id && $authUser->role !== 'creator')) {
             return response()->json([
@@ -151,7 +151,7 @@ class UserController extends Controller
             return $denied;
         }
 
-        $request->validate([
+        $validated = $request->validate([
             'status' => 'required|string|max:50',
             'catatan' => 'nullable|string|max:500',
         ], [
@@ -164,7 +164,7 @@ class UserController extends Controller
             ], 404);
         }
 
-        $pivotUpdates = ['status' => $request->status];
+        $pivotUpdates = ['status' => $validated['status']];
         if ($request->has('catatan')) {
             $pivotUpdates['catatan'] = $request->input('catatan');
         }

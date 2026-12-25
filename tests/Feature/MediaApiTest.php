@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Media;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPOpenSourceSaver\JWTAuth\JWTGuard;
 use Tests\TestCase;
 
 class MediaApiTest extends TestCase
@@ -18,8 +19,10 @@ class MediaApiTest extends TestCase
         parent::setUp();
         $this->seed();
 
-        $creator = User::where('role', 'creator')->first();
-        $this->creatorToken = auth('api')->login($creator);
+        $creator = User::where('role', 'creator')->firstOrFail();
+        /** @var JWTGuard $guard */
+        $guard = auth('api');
+        $this->creatorToken = (string) $guard->login($creator);
     }
 
     public function test_can_list_all_media_public(): void

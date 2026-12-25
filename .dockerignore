@@ -4,6 +4,4 @@ node_modules
 .git
 storage/logs/*
 frontend
-codelab-frontend
-modul3-cli
-extracted
+.vscode

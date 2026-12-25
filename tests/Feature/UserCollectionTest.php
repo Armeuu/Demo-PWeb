@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Media;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPOpenSourceSaver\JWTAuth\JWTGuard;
 use Tests\TestCase;
 
 class UserCollectionTest extends TestCase
@@ -19,8 +20,10 @@ class UserCollectionTest extends TestCase
         parent::setUp();
         $this->seed();
 
-        $this->user = User::where('role', 'user')->first();
-        $this->token = auth('api')->login($this->user);
+        $this->user = User::where('role', 'user')->firstOrFail();
+        /** @var JWTGuard $guard */
+        $guard = auth('api');
+        $this->token = (string) $guard->login($this->user);
     }
 
     public function test_can_get_user_with_koleksi_media(): void

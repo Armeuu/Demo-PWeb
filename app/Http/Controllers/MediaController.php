@@ -18,10 +18,14 @@ class MediaController extends Controller
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $keyword = $request->query('search') ?? $request->query('judul');
-        $tipe = $request->query('tipe');
-        $genre = $request->query('genre');
-        $perPage = min(max((int) $request->query('per_page', 12), 1), 100);
+        $rawSearch = $request->query('search') ?? $request->query('judul');
+        $keyword = is_string($rawSearch) ? $rawSearch : null;
+        $rawTipe = $request->query('tipe');
+        $tipe = is_string($rawTipe) ? $rawTipe : null;
+        $rawGenre = $request->query('genre');
+        $genre = is_string($rawGenre) ? $rawGenre : null;
+        $rawPerPage = $request->query('per_page', '12');
+        $perPage = min(max((int) (is_scalar($rawPerPage) ? $rawPerPage : 12), 1), 100);
 
         $media = Media::query()
             ->search($keyword)

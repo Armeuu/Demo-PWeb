@@ -106,7 +106,7 @@ class DatabaseSeeder extends Seeder
             'deskripsi' => 'Kisah cinta antara pewaris konglomerat Korea Selatan dan kapten tentara Korea Utara.',
         ]);
 
-        $eightySix = Media::create([
+        Media::create([
             'user_id' => $creator->id,
             'judul' => '86 - Eighty-Six',
             'tipe' => 'Light Novel',

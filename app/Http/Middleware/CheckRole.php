@@ -16,6 +16,7 @@ class CheckRole
      */
     public function handle(Request $request, Closure $next, string ...$roles): Response
     {
+        /** @var \App\Models\User|null $user */
         $user = auth('api')->user();
 
         if (!$user || !in_array($user->role, $roles, true)) {

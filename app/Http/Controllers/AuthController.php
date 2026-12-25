@@ -8,19 +8,33 @@ use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use PHPOpenSourceSaver\JWTAuth\JWTGuard;
 
 class AuthController extends Controller
 {
+    /**
+     * Helper terketik untuk mengambil instance JWTGuard pada guard 'api'.
+     */
+    private function guard(): JWTGuard
+    {
+        /** @var JWTGuard $guard */
+        $guard = auth('api');
+
+        return $guard;
+    }
+
     /**
      * Mendaftarkan pengguna baru dengan role default 'user'.
      * Role tidak diambil dari request untuk mencegah privilege escalation.
      */
     public function register(RegisterRequest $request): JsonResponse
     {
+        $validated = $request->validated();
+
         $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => $request->password,
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => $validated['password'],
         ]);
 
         // Refresh agar kolom default database ('role' => 'user') ikut terbaca
@@ -37,9 +51,9 @@ class AuthController extends Controller
      */
     public function login(LoginRequest $request): JsonResponse
     {
-        $credentials = $request->only('email', 'password');
+        $credentials = $request->validated();
 
-        $token = auth('api')->attempt($credentials);
+        $token = $this->guard()->attempt($credentials);
 
         if (!$token) {
             return response()->json([
@@ -47,9 +61,12 @@ class AuthController extends Controller
             ], 401);
         }
 
+        /** @var User $user */
+        $user = $this->guard()->user();
+
         return response()->json([
             'message' => 'Login successfully',
-            'user' => new UserResource(auth('api')->user()),
+            'user' => new UserResource($user),
             'token' => $token,
         ], 200);
     }
@@ -60,7 +77,7 @@ class AuthController extends Controller
     public function me(): JsonResponse
     {
         /** @var User $user */
-        $user = auth('api')->user();
+        $user = $this->guard()->user();
         $user->loadCount(['media', 'createdMedia']);
 
         return response()->json([
@@ -75,7 +92,7 @@ class AuthController extends Controller
     public function updateProfile(UpdateProfileRequest $request): JsonResponse
     {
         /** @var User $user */
-        $user = auth('api')->user();
+        $user = $this->guard()->user();
         $validated = $request->validated();
 
         if (array_key_exists('name', $validated)) {
@@ -102,7 +119,7 @@ class AuthController extends Controller
      */
     public function logout(): JsonResponse
     {
-        auth('api')->logout();
+        $this->guard()->logout();
 
         return response()->json([
             'message' => 'Successfully logged out',

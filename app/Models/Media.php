@@ -8,6 +8,32 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
+/**
+ * @property int $id
+ * @property int|null $user_id
+ * @property string $judul
+ * @property string $tipe
+ * @property string|null $genre
+ * @property float|null $rating
+ * @property int $tahun
+ * @property string|null $status
+ * @property int|null $episode
+ * @property int|null $chapter
+ * @property string|null $studio
+ * @property string|null $penulis
+ * @property string|null $network
+ * @property string|null $deskripsi
+ * @property string|null $file_path
+ * @property-read string $info_singkat
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read \App\Models\User|null $creator
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\User> $users
+ * @method static \Illuminate\Database\Eloquent\Builder|Media search(?string $keyword)
+ * @method static \Illuminate\Database\Eloquent\Builder|Media tipe(?string $tipe)
+ * @method static \Illuminate\Database\Eloquent\Builder|Media genre(?string $genre)
+ * @mixin \Illuminate\Database\Eloquent\Builder
+ */
 class Media extends Model
 {
     use HasFactory;

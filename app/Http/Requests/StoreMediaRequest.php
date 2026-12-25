@@ -22,7 +22,10 @@ class StoreMediaRequest extends FormRequest
     public function rules(): array
     {
         $isPatch = $this->isMethod('PATCH') || $this->isMethod('PUT');
-        $mediaId = $this->route('media')?->id ?? $this->route('id');
+        $routeMedia = $this->route('media');
+        $mediaId = $routeMedia instanceof \App\Models\Media
+            ? $routeMedia->id
+            : ($routeMedia ?? $this->route('id'));
 
         return [
             'judul' => $isPatch
