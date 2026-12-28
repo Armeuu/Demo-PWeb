@@ -892,6 +892,149 @@
               "path": ["api", "users", "1", "collection", "1"]
             }
           }
+        },
+        {
+          "name": "23. GET My Collection /me/collection (Protected - 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{user_token}}", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/me/collection",
+              "host": ["{{base_url}}"],
+              "path": ["api", "me", "collection"]
+            },
+            "description": "Endpoint yang dipakai langsung oleh frontend (home.js, detail.js, collection.js) untuk mengambil koleksi pribadi pengguna yang sedang login."
+          }
+        },
+        {
+          "name": "24. POST Add Media to My Collection /me/collection (Protected - 201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 201 Created\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{user_token}}", "type": "string" }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"media_id\": 2,\n  \"status\": \"Sedang Ditonton\",\n  \"catatan\": \"Episode 10\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/me/collection",
+              "host": ["{{base_url}}"],
+              "path": ["api", "me", "collection"]
+            }
+          }
+        },
+        {
+          "name": "25. PATCH Update My Collection Status /me/collection/{media} (Protected - 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{user_token}}", "type": "string" }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Selesai Ditonton\",\n  \"catatan\": \"Rating 10/10\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/me/collection/2",
+              "host": ["{{base_url}}"],
+              "path": ["api", "me", "collection", "2"]
+            }
+          }
+        },
+        {
+          "name": "26. DELETE Remove Media from My Collection /me/collection/{media} (Protected - 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200 OK\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{user_token}}", "type": "string" }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/me/collection/2",
+              "host": ["{{base_url}}"],
+              "path": ["api", "me", "collection", "2"]
+            }
+          }
         }
       ]
     }

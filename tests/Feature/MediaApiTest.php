@@ -19,6 +19,7 @@ class MediaApiTest extends TestCase
         parent::setUp();
         $this->seed();
 
+        /** @var User $creator */
         $creator = User::where('role', 'creator')->firstOrFail();
         /** @var JWTGuard $guard */
         $guard = auth('api');

@@ -100,6 +100,7 @@ class AuthAndCreatorStudioTest extends TestCase
         $this->getJson('/api/creator/media')->assertStatus(401);
         $this->postJson('/api/creator/media', [])->assertStatus(401);
 
+        /** @var User $user */
         $user = User::where('role', 'user')->firstOrFail();
         $userToken = $this->jwtLogin($user);
 
@@ -116,6 +117,7 @@ class AuthAndCreatorStudioTest extends TestCase
     {
         Storage::fake('public');
 
+        /** @var User $creator */
         $creator = User::where('role', 'creator')->firstOrFail();
         $creatorToken = $this->jwtLogin($creator);
 
@@ -190,6 +192,7 @@ class AuthAndCreatorStudioTest extends TestCase
 
     public function test_authenticated_user_can_update_profile_without_escalating_role(): void
     {
+        /** @var User $user */
         $user = User::where('email', 'rizqi@student.umm.ac.id')->firstOrFail();
         $token = $this->jwtLogin($user);
 

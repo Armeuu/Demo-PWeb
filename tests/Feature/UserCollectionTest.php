@@ -20,7 +20,9 @@ class UserCollectionTest extends TestCase
         parent::setUp();
         $this->seed();
 
-        $this->user = User::where('role', 'user')->firstOrFail();
+        /** @var User $user */
+        $user = User::where('role', 'user')->firstOrFail();
+        $this->user = $user;
         /** @var JWTGuard $guard */
         $guard = auth('api');
         $this->token = (string) $guard->login($this->user);
