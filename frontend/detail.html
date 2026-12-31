@@ -173,6 +173,92 @@
           </div>
         </div>
       </article>
+
+      <!-- Reviews / Ulasan Pengguna Section -->
+      <section id="reviews-section" class="mt-10 rounded-3xl border border-white/10 bg-surface/95 p-6 sm:p-10 shadow-2xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5 mb-6">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-purple-500/35 bg-purple-500/15 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-purple-200">
+              Ulasan Pengguna
+            </span>
+            <h2 class="mt-2.5 text-2xl font-black text-white">
+              Review &amp; Komentar
+              <span id="review-count-badge" class="ml-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-sm font-bold text-purple-300 align-middle">0</span>
+            </h2>
+            <p class="mt-1 text-xs sm:text-sm text-zinc-400">
+              Seluruh pengguna dapat membaca ulasan. Hanya penulis ulasan yang dapat mengubah atau menghapus ulasannya sendiri (10–500 karakter, 1 ulasan per media).
+            </p>
+          </div>
+        </div>
+
+        <!-- Guest Prompt (jika belum login) -->
+        <div id="review-guest-box" class="hidden mb-8 rounded-2xl border border-purple-500/30 bg-purple-500/10 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p class="text-sm font-bold text-white">Ingin menulis ulasan untuk media ini?</p>
+            <p class="mt-0.5 text-xs text-zinc-300">Silakan login terlebih dahulu agar ulasan tercatat atas nama akun Anda.</p>
+          </div>
+          <button
+            type="button"
+            id="review-guest-login-btn"
+            class="self-start sm:self-auto rounded-xl bg-primary px-5 py-2.5 text-xs sm:text-sm font-bold text-white transition hover:bg-primary-dark cursor-pointer"
+          >
+            Login untuk Menulis Ulasan
+          </button>
+        </div>
+
+        <!-- Notice jika user sudah pernah menulis ulasan -->
+        <div id="review-already-box" class="hidden mb-8 rounded-2xl border border-emerald-500/35 bg-emerald-500/10 p-4 text-xs sm:text-sm text-emerald-200">
+          <p class="font-bold">✓ Anda sudah memberikan ulasan untuk media ini.</p>
+          <p class="mt-0.5 text-zinc-300">Setiap pengguna hanya dapat memberikan 1 ulasan per media. Gunakan tombol <strong>Edit</strong> atau <strong>Hapus</strong> pada kartu ulasan Anda di bawah.</p>
+        </div>
+
+        <!-- Form Tambah Ulasan Baru (muncul jika login & belum me-review) -->
+        <form id="review-create-form" novalidate class="hidden mb-8 rounded-2xl border border-white/10 bg-black/30 p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <label for="review-content" class="text-xs font-bold uppercase tracking-wider text-zinc-200">
+              Tulis Ulasan Anda
+            </label>
+            <span id="review-char-count" class="text-xs font-semibold text-zinc-400">0 / 500</span>
+          </div>
+
+          <textarea
+            id="review-content"
+            name="content"
+            rows="4"
+            maxlength="500"
+            placeholder="Bagikan pendapat Anda tentang media ini (minimal 10 karakter, maksimal 500 karakter)..."
+            class="w-full rounded-xl border border-white/15 bg-zinc-950 px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none transition focus:border-primary"
+          ></textarea>
+
+          <p id="error-review-content" class="hidden text-xs font-medium text-rose-400"></p>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <p class="text-[11px] text-zinc-500">Validasi panjang (10–500 karakter) dan larangan duplikat diverifikasi langsung oleh server backend.</p>
+            <button
+              type="submit"
+              id="review-submit-btn"
+              class="rounded-xl bg-primary px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-lg shadow-purple-900/30 transition hover:bg-primary-dark cursor-pointer"
+            >
+              Kirim Ulasan
+            </button>
+          </div>
+        </form>
+
+        <!-- Loading State -->
+        <div id="review-loading" class="py-8 text-center text-sm text-zinc-400">Memuat daftar ulasan...</div>
+
+        <!-- Error State -->
+        <div id="review-error" class="hidden rounded-2xl border border-rose-500/35 bg-rose-500/10 p-6 text-center text-sm text-rose-200"></div>
+
+        <!-- Empty State -->
+        <div id="review-empty" class="hidden rounded-2xl border border-white/10 bg-black/25 p-10 text-center">
+          <p class="text-base font-bold text-white">Belum Ada Ulasan</p>
+          <p class="mt-1 text-xs sm:text-sm text-zinc-400">Jadilah yang pertama membagikan ulasan untuk media ini!</p>
+        </div>
+
+        <!-- List of Reviews -->
+        <div id="review-list" class="space-y-4"></div>
+      </section>
     </div>
   </main>
 

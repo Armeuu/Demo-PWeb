@@ -22,6 +22,7 @@ use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Media> $media
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Media> $createdMedia
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Review> $reviews
  * @property-read int|null $media_count
  * @property-read int|null $created_media_count
  * @mixin \Illuminate\Database\Eloquent\Builder
@@ -100,5 +101,13 @@ class User extends Authenticatable implements JWTSubject
     public function createdMedia(): HasMany
     {
         return $this->hasMany(Media::class, 'user_id');
+    }
+
+    /**
+     * Relasi one-to-many ke Review/ulasan yang ditulis oleh User
+     */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class, 'user_id');
     }
 }

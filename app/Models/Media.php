@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 
 /**
@@ -29,6 +30,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read \App\Models\User|null $creator
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\User> $users
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Review> $reviews
  * @method static \Illuminate\Database\Eloquent\Builder|Media search(?string $keyword)
  * @method static \Illuminate\Database\Eloquent\Builder|Media tipe(?string $tipe)
  * @method static \Illuminate\Database\Eloquent\Builder|Media genre(?string $genre)
@@ -89,6 +91,14 @@ class Media extends Model
         return $this->belongsToMany(User::class, 'media_user')
             ->withPivot('status', 'catatan')
             ->withTimestamps();
+    }
+
+    /**
+     * Relasi one-to-many ke Review/ulasan pada media ini
+     */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class, 'media_id');
     }
 
     /**

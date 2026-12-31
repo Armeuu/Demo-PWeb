@@ -1,11 +1,13 @@
 // =========================================================================
-// FlipPlay Media Detail & Personal Collection Action Module
+// FlipPlay Media Detail, Personal Collection & Reviews Module
 // =========================================================================
 import {
   apiFetch,
   initAppShell,
   isAuthenticated,
   isCreator,
+  getUserId,
+  syncCurrentUser,
   setFlashMessage,
   escapeHtml,
   getMediaTypeStyle,
@@ -18,6 +20,8 @@ import {
 
 let currentMedia = null;
 let existingCollectionEntry = null;
+let reviewsList = [];
+let editingReviewId = null;
 
 function getProductionOrigin(item) {
   return item.studio || item.penulis || item.network || '-';
@@ -84,6 +88,9 @@ function renderMediaDetail(item) {
   }
 }
 
+// -------------------------------------------------------------------------
+// Personal Collection Controls
+// -------------------------------------------------------------------------
 async function setupCollectionControls(mediaId, mediaTipe) {
   const guestCta = document.querySelector('#guest-collection-cta');
   const guestBtn = document.querySelector('#guest-login-collect-btn');
@@ -205,6 +212,362 @@ async function setupCollectionControls(mediaId, mediaTipe) {
   });
 }
 
+// -------------------------------------------------------------------------
+// Reviews / Ulasan Pengguna (Public Read, Auth Create, Owner Edit/Delete)
+// -------------------------------------------------------------------------
+function updateCharCounter(textarea, counterEl) {
+  if (!textarea || !counterEl) return;
+  const len = textarea.value.trim().length;
+  counterEl.textContent = `${len} / 500`;
+  if (len === 0) {
+    counterEl.className = 'text-xs font-semibold text-zinc-400';
+  } else if (len < 10) {
+    counterEl.className = 'text-xs font-semibold text-amber-400';
+  } else {
+    counterEl.className = 'text-xs font-semibold text-emerald-400';
+  }
+}
+
+function getCurrentUserIdNumber() {
+  const raw = getUserId();
+  return raw ? Number(raw) : null;
+}
+
+function syncReviewFormVisibility() {
+  const guestBox = document.querySelector('#review-guest-box');
+  const alreadyBox = document.querySelector('#review-already-box');
+  const createForm = document.querySelector('#review-create-form');
+  const countBadge = document.querySelector('#review-count-badge');
+
+  if (countBadge) {
+    countBadge.textContent = String(reviewsList.length);
+  }
+
+  if (!isAuthenticated()) {
+    guestBox?.classList.remove('hidden');
+    alreadyBox?.classList.add('hidden');
+    createForm?.classList.add('hidden');
+    return;
+  }
+
+  guestBox?.classList.add('hidden');
+  const currentUserId = getCurrentUserIdNumber();
+  const myReview = currentUserId
+    ? reviewsList.find((r) => Number(r.user_id) === currentUserId)
+    : null;
+
+  if (myReview) {
+    alreadyBox?.classList.remove('hidden');
+    createForm?.classList.add('hidden');
+  } else {
+    alreadyBox?.classList.add('hidden');
+    createForm?.classList.remove('hidden');
+  }
+}
+
+function renderReviewsList() {
+  const listEl = document.querySelector('#review-list');
+  const emptyEl = document.querySelector('#review-empty');
+  if (!listEl) return;
+
+  syncReviewFormVisibility();
+
+  if (reviewsList.length === 0) {
+    listEl.innerHTML = '';
+    emptyEl?.classList.remove('hidden');
+    return;
+  }
+
+  emptyEl?.classList.add('hidden');
+  const currentUserId = getCurrentUserIdNumber();
+
+  listEl.innerHTML = reviewsList
+    .map((review) => {
+      const authorName = review.user?.name || 'Pengguna FlipPlay';
+      const authorRole = review.user?.role || 'user';
+      const isOwner = isAuthenticated() && currentUserId !== null && Number(review.user_id) === currentUserId;
+      const isEditingThis = isOwner && editingReviewId === review.id;
+
+      const timestampText = review.is_edited
+        ? `Dibuat: ${review.created_at || '-'} • Diedit: ${review.updated_at || '-'}`
+        : `Dibuat: ${review.created_at || '-'}`;
+
+      const roleBadgeCls =
+        authorRole === 'creator'
+          ? 'border-pink-500/40 bg-secondary/20 text-pink-200'
+          : 'border-white/15 bg-white/10 text-zinc-300';
+
+      const ownerControlsHtml =
+        isOwner && !isEditingThis
+          ? `
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                data-edit-review-id="${review.id}"
+                class="review-edit-btn rounded-lg border border-purple-500/40 bg-purple-500/15 px-3 py-1.5 text-xs font-bold text-purple-200 transition hover:bg-purple-500/30 cursor-pointer"
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                data-delete-review-id="${review.id}"
+                class="review-delete-btn rounded-lg border border-rose-500/40 bg-rose-500/15 px-3 py-1.5 text-xs font-bold text-rose-200 transition hover:bg-rose-600 hover:text-white cursor-pointer"
+              >
+                Hapus
+              </button>
+            </div>
+          `
+          : '';
+
+      const bodyHtml = isEditingThis
+        ? `
+          <form class="review-edit-form mt-4 space-y-3" data-review-id="${review.id}" novalidate>
+            <div class="flex items-center justify-between gap-2">
+              <label class="text-[11px] font-bold uppercase tracking-wider text-purple-300">Edit Ulasan Anda</label>
+              <span class="review-edit-counter text-xs font-semibold text-zinc-400">${(review.content || '').trim().length} / 500</span>
+            </div>
+            <textarea
+              name="content"
+              rows="3"
+              maxlength="500"
+              class="w-full rounded-xl border border-purple-500/50 bg-zinc-950 px-4 py-3 text-sm text-white placeholder-zinc-500 outline-none focus:border-primary"
+            >${escapeHtml(review.content || '')}</textarea>
+            <p class="review-edit-error hidden text-xs font-medium text-rose-400"></p>
+            <div class="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                class="review-cancel-edit-btn rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-white/10 cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                class="review-save-edit-btn rounded-xl bg-primary px-5 py-2 text-xs font-bold text-white transition hover:bg-primary-dark cursor-pointer"
+              >
+                Simpan Perubahan
+              </button>
+            </div>
+          </form>
+        `
+        : `<p class="mt-3 text-sm sm:text-base leading-relaxed text-zinc-200 whitespace-pre-line break-words">${escapeHtml(review.content || '')}</p>`;
+
+      return `
+        <article class="rounded-2xl border ${isOwner ? 'border-purple-500/40 bg-purple-500/[0.06]' : 'border-white/10 bg-black/25'} p-5 transition">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-secondary text-sm font-black text-white uppercase">
+                ${escapeHtml(authorName.charAt(0))}
+              </span>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-sm font-bold text-white truncate">${escapeHtml(authorName)}</h3>
+                  <span class="rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${roleBadgeCls}">
+                    ${escapeHtml(authorRole)}
+                  </span>
+                  ${isOwner ? '<span class="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-300">Ulasan Anda</span>' : ''}
+                </div>
+                <p class="mt-0.5 text-[11px] text-zinc-400">${escapeHtml(timestampText)}</p>
+              </div>
+            </div>
+            ${ownerControlsHtml}
+          </div>
+          ${bodyHtml}
+        </article>
+      `;
+    })
+    .join('');
+
+  // Bind Edit buttons
+  listEl.querySelectorAll('.review-edit-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      editingReviewId = Number(btn.getAttribute('data-edit-review-id'));
+      renderReviewsList();
+    });
+  });
+
+  // Bind Delete buttons
+  listEl.querySelectorAll('.review-delete-btn').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const reviewId = Number(btn.getAttribute('data-delete-review-id'));
+      const ok = await confirmDialog({
+        title: 'Hapus Ulasan?',
+        message: 'Apakah Anda yakin ingin menghapus ulasan Anda pada media ini?',
+        confirmText: 'Ya, Hapus',
+        cancelText: 'Batal',
+        danger: true,
+      });
+      if (!ok) return;
+
+      setButtonLoading(btn, true, '...');
+      try {
+        await apiFetch(`/reviews/${reviewId}`, { method: 'DELETE' });
+        reviewsList = reviewsList.filter((r) => r.id !== reviewId);
+        if (editingReviewId === reviewId) editingReviewId = null;
+        showToast('Ulasan Anda berhasil dihapus.', 'info');
+        renderReviewsList();
+      } catch (error) {
+        setButtonLoading(btn, false, '...', 'Hapus');
+        showToast(error.message || 'Gagal menghapus ulasan.', 'error');
+      }
+    });
+  });
+
+  // Bind inline Edit form
+  const editForm = listEl.querySelector('.review-edit-form');
+  if (editForm) {
+    const textarea = editForm.querySelector('textarea[name="content"]');
+    const counter = editForm.querySelector('.review-edit-counter');
+    const errorEl = editForm.querySelector('.review-edit-error');
+    const saveBtn = editForm.querySelector('.review-save-edit-btn');
+    const cancelBtn = editForm.querySelector('.review-cancel-edit-btn');
+
+    updateCharCounter(textarea, counter);
+    textarea?.addEventListener('input', () => {
+      updateCharCounter(textarea, counter);
+      if (errorEl) errorEl.classList.add('hidden');
+    });
+
+    cancelBtn?.addEventListener('click', () => {
+      editingReviewId = null;
+      renderReviewsList();
+    });
+
+    editForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const reviewId = Number(editForm.getAttribute('data-review-id'));
+      const content = textarea ? textarea.value : '';
+
+      if (errorEl) {
+        errorEl.textContent = '';
+        errorEl.classList.add('hidden');
+      }
+
+      setButtonLoading(saveBtn, true, 'Menyimpan...');
+      try {
+        const res = await apiFetch(`/reviews/${reviewId}`, {
+          method: 'PATCH',
+          body: { content },
+        });
+        const updated = res?.data;
+        if (updated) {
+          reviewsList = reviewsList.map((r) => (r.id === reviewId ? updated : r));
+        }
+        editingReviewId = null;
+        showToast('Ulasan berhasil diperbarui!', 'success');
+        renderReviewsList();
+      } catch (error) {
+        const msg =
+          error.errors?.content?.[0] ||
+          error.message ||
+          'Gagal memperbarui ulasan.';
+        if (errorEl) {
+          errorEl.textContent = msg;
+          errorEl.classList.remove('hidden');
+        }
+        showToast(msg, 'error');
+        setButtonLoading(saveBtn, false, 'Menyimpan...', 'Simpan Perubahan');
+      }
+    });
+  }
+}
+
+async function fetchReviews(mediaId) {
+  const loadingEl = document.querySelector('#review-loading');
+  const errorEl = document.querySelector('#review-error');
+  const emptyEl = document.querySelector('#review-empty');
+  const listEl = document.querySelector('#review-list');
+
+  errorEl?.classList.add('hidden');
+  emptyEl?.classList.add('hidden');
+  loadingEl?.classList.remove('hidden');
+  if (listEl) listEl.innerHTML = '';
+
+  try {
+    const res = await apiFetch(`/media/${mediaId}/reviews`, { skipAuthRedirect: true });
+    reviewsList = Array.isArray(res?.data) ? res.data : [];
+    loadingEl?.classList.add('hidden');
+    renderReviewsList();
+  } catch (error) {
+    loadingEl?.classList.add('hidden');
+    if (errorEl) {
+      errorEl.textContent = error.message || 'Gagal memuat daftar ulasan.';
+      errorEl.classList.remove('hidden');
+    }
+  }
+}
+
+function setupReviewSection(mediaId) {
+  const guestLoginBtn = document.querySelector('#review-guest-login-btn');
+  const createForm = document.querySelector('#review-create-form');
+  const contentInput = document.querySelector('#review-content');
+  const charCountEl = document.querySelector('#review-char-count');
+  const errorEl = document.querySelector('#error-review-content');
+  const submitBtn = document.querySelector('#review-submit-btn');
+
+  guestLoginBtn?.addEventListener('click', () => {
+    sessionStorage.setItem('flipplayReturnTo', `detail.html?id=${mediaId}#reviews-section`);
+    setFlashMessage('warning', 'Silakan login terlebih dahulu untuk menulis ulasan.');
+    window.location.href = 'login.html';
+  });
+
+  contentInput?.addEventListener('input', () => {
+    updateCharCounter(contentInput, charCountEl);
+    if (errorEl) {
+      errorEl.textContent = '';
+      errorEl.classList.add('hidden');
+    }
+    contentInput.classList.remove('border-rose-500');
+  });
+
+  createForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (errorEl) {
+      errorEl.textContent = '';
+      errorEl.classList.add('hidden');
+    }
+    contentInput?.classList.remove('border-rose-500');
+
+    const rawContent = contentInput ? contentInput.value : '';
+    setButtonLoading(submitBtn, true, 'Mengirim...');
+
+    try {
+      const res = await apiFetch(`/media/${mediaId}/reviews`, {
+        method: 'POST',
+        body: { content: rawContent },
+      });
+      const created = res?.data;
+      if (created) {
+        reviewsList.unshift(created);
+      }
+      if (contentInput) contentInput.value = '';
+      updateCharCounter(contentInput, charCountEl);
+      showToast('Ulasan Anda berhasil ditambahkan!', 'success');
+      renderReviewsList();
+    } catch (error) {
+      const msg =
+        error.errors?.content?.[0] ||
+        error.message ||
+        'Gagal menambahkan ulasan.';
+      if (errorEl) {
+        errorEl.textContent = msg;
+        errorEl.classList.remove('hidden');
+      }
+      contentInput?.classList.add('border-rose-500');
+      if (error.status === 409) {
+        await fetchReviews(mediaId);
+      }
+      showToast(msg, 'error');
+    } finally {
+      setButtonLoading(submitBtn, false, 'Mengirim...', 'Kirim Ulasan');
+    }
+  });
+
+  fetchReviews(mediaId);
+}
+
+// -------------------------------------------------------------------------
+// Page Bootstrap
+// -------------------------------------------------------------------------
 document.addEventListener('DOMContentLoaded', async () => {
   initAppShell({ activePage: 'explore' });
 
@@ -222,6 +585,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
+  // Pastikan userId di localStorage sinkron agar tombol Edit/Hapus review milik sendiri akurat
+  if (isAuthenticated() && !getUserId()) {
+    await syncCurrentUser();
+  }
+
   try {
     const res = await apiFetch(`/media/${mediaId}`, { skipAuthRedirect: true });
     const item = res?.data || res;
@@ -229,6 +597,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     loadingEl?.classList.add('hidden');
     contentEl?.classList.remove('hidden');
     renderMediaDetail(item);
+    setupReviewSection(item.id);
     await setupCollectionControls(item.id, item.tipe);
   } catch (error) {
     loadingEl?.classList.add('hidden');

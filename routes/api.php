@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MediaController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,6 +24,9 @@ Route::apiResource('media', MediaController::class)
     ->only(['index', 'show'])
     ->parameters(['media' => 'media']);
 
+// Seluruh user (termasuk guest) dapat melihat daftar ulasan sebuah media
+Route::get('media/{media}/reviews', [ReviewController::class, 'index']);
+
 // =========================================================================
 // 2. PROTECTED ROUTES (Wajib membawa Bearer Token JWT yang valid: auth:api)
 // =========================================================================
@@ -42,6 +46,11 @@ Route::middleware('auth:api')->group(function () {
         Route::patch('collection/{media}', [UserController::class, 'updateMyCollectionStatus']);
         Route::delete('collection/{media}', [UserController::class, 'removeFromMyCollection']);
     });
+
+    // Ulasan / Review Media (create wajib login; edit & delete hanya pemilik ulasan)
+    Route::post('media/{media}/reviews', [ReviewController::class, 'store']);
+    Route::match(['put', 'patch'], 'reviews/{review}', [ReviewController::class, 'update']);
+    Route::delete('reviews/{review}', [ReviewController::class, 'destroy']);
 
     // Manajemen Watchlist / Koleksi Pengguna (untuk semua role: user & creator)
     Route::apiResource('users', UserController::class)->only(['index', 'store', 'show']);
